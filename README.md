@@ -89,7 +89,7 @@ CampusFind/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/binara2002k/CampusFind.git
+git clone https://github.com/binara-k/CampusFind.git
 cd CampusFind
 ```
 
