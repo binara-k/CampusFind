@@ -1,0 +1,382 @@
+<div class="notice-page">
+
+  <div class="page-head">
+
+    <div>
+
+      <span class="page-label">
+        My Account
+      </span>
+
+      <h1>
+        Notifications
+      </h1>
+
+      <div class="breadcrumb">
+        Home &nbsp;/&nbsp; Notifications
+      </div>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="mark-all-button"
+        [disabled]="
+          isMarkingAll
+          ||
+          unreadCount === 0
+        "
+        (click)="markAllAsRead()"
+      >
+
+        <i class="bi bi-check2-all"></i>
+
+        @if (isMarkingAll) {
+          Marking...
+        } @else {
+          Mark All as Read
+        }
+
+      </button>
+
+      <button
+        type="button"
+        class="delete-all-button"
+        [disabled]="
+          notifications.length === 0
+        "
+        (click)="openDeleteAllModal()"
+      >
+        <i class="bi bi-trash3"></i>
+        Delete All
+      </button>
+
+    </div>
+
+  </div>
+
+  @if (successMessage) {
+
+    <div class="notice success-notice">
+
+      <i class="bi bi-check-circle"></i>
+
+      <span>
+        {{ successMessage }}
+      </span>
+
+      <button
+        type="button"
+        (click)="successMessage = ''"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+  }
+
+  @if (errorMessage) {
+
+    <div class="notice error-notice">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+      <button
+        type="button"
+        (click)="errorMessage = ''"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+  }
+
+  <div class="notification-summary">
+
+    <button
+      type="button"
+      [class.active]="
+        selectedFilter === 'all'
+      "
+      (click)="setFilter('all')"
+    >
+      <span>All</span>
+      <strong>
+        {{ notifications.length }}
+      </strong>
+    </button>
+
+    <button
+      type="button"
+      [class.active]="
+        selectedFilter === 'unread'
+      "
+      (click)="setFilter('unread')"
+    >
+      <span>Unread</span>
+      <strong>
+        {{ unreadCount }}
+      </strong>
+    </button>
+
+    <button
+      type="button"
+      [class.active]="
+        selectedFilter === 'read'
+      "
+      (click)="setFilter('read')"
+    >
+      <span>Read</span>
+      <strong>
+        {{ readCount }}
+      </strong>
+    </button>
+
+  </div>
+
+  @if (isLoading) {
+
+    <div class="loading-state">
+
+      <span class="loading-spinner"></span>
+
+      <p>
+        Loading notifications...
+      </p>
+
+    </div>
+
+  } @else if (
+    filteredNotifications.length > 0
+  ) {
+
+    <div class="notification-list">
+
+      @for (
+        notification of filteredNotifications;
+        track notification.notificationId
+      ) {
+
+        <article
+          class="notification-card"
+          [class.unread-card]="
+            !notification.isRead
+          "
+          [class.processing-card]="
+            isProcessing(notification)
+          "
+          (click)="
+            openNotification(
+              notification
+            )
+          "
+        >
+
+          <span
+            class="notification-icon"
+            [ngClass]="
+              getNotificationClass(
+                notification.notificationType
+              )
+            "
+          >
+            <i
+              class="bi"
+              [ngClass]="
+                getNotificationIcon(
+                  notification.notificationType
+                )
+              "
+            ></i>
+          </span>
+
+          <div class="notification-content">
+
+            <div class="notification-title-row">
+
+              <span class="notification-type">
+                {{
+                  notification.notificationType
+                    .replaceAll('_', ' ')
+                }}
+              </span>
+
+              @if (!notification.isRead) {
+
+                <span class="unread-label">
+                  New
+                </span>
+
+              }
+
+            </div>
+
+            <p>
+              {{ notification.message }}
+            </p>
+
+            <small>
+              <i class="bi bi-clock"></i>
+
+              {{
+                notification.createdDate |
+                date:'dd MMM yyyy, hh:mm a'
+              }}
+            </small>
+
+          </div>
+
+          <div class="notification-actions">
+
+            @if (!notification.isRead) {
+
+              <button
+                type="button"
+                title="Mark as read"
+                [disabled]="
+                  isProcessing(notification)
+                "
+                (click)="
+                  markAsRead(
+                    notification,
+                    $event
+                  )
+                "
+              >
+                <i class="bi bi-check2"></i>
+              </button>
+
+            }
+
+            <button
+              type="button"
+              class="delete-button"
+              title="Delete notification"
+              [disabled]="
+                isProcessing(notification)
+              "
+              (click)="
+                deleteNotification(
+                  notification,
+                  $event
+                )
+              "
+            >
+              <i class="bi bi-trash3"></i>
+            </button>
+
+          </div>
+
+          @if (!notification.isRead) {
+
+            <span class="unread-dot"></span>
+
+          }
+
+        </article>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-state">
+
+      <span class="empty-icon">
+        <i class="bi bi-bell-slash"></i>
+      </span>
+
+      <h2>
+        No notifications found
+      </h2>
+
+      <p>
+
+        @if (
+          selectedFilter === 'all'
+        ) {
+          You do not have any notifications yet.
+        } @else if (
+          selectedFilter === 'unread'
+        ) {
+          You have read all your notifications.
+        } @else {
+          You do not have any read notifications.
+        }
+
+      </p>
+
+    </div>
+
+  }
+
+</div>
+
+@if (showDeleteAllModal) {
+
+  <div
+    class="modal-backdrop"
+    (click)="closeDeleteAllModal()"
+  >
+
+    <div
+      class="delete-modal"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+
+      <span class="modal-icon">
+        <i class="bi bi-trash3"></i>
+      </span>
+
+      <h2>
+        Delete all notifications?
+      </h2>
+
+      <p>
+        This will permanently remove all notifications from your account.
+      </p>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          [disabled]="isDeletingAll"
+          (click)="closeDeleteAllModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="confirm-delete-button"
+          [disabled]="isDeletingAll"
+          (click)="deleteAllNotifications()"
+        >
+
+          @if (isDeletingAll) {
+            Deleting...
+          } @else {
+            Delete All
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

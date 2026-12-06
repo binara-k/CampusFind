@@ -1,0 +1,417 @@
+<div class="profile-page">
+
+  <div class="profile-card">
+
+    <aside class="profile-sidebar">
+
+      <div class="sidebar-heading">
+        My Account
+      </div>
+
+      <a
+        routerLink="/profile"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{
+          exact: true
+        }"
+      >
+        <i class="bi bi-person"></i>
+        Profile
+      </a>
+
+      <a routerLink="/my-reports">
+        <i class="bi bi-file-earmark-text"></i>
+        My Reports
+      </a>
+
+      <a routerLink="/my-claims">
+        <i class="bi bi-clipboard-check"></i>
+        My Claims
+      </a>
+
+      <a routerLink="/notifications">
+        <i class="bi bi-bell"></i>
+        Notifications
+      </a>
+
+      <a routerLink="/settings">
+        <i class="bi bi-gear"></i>
+        Settings
+      </a>
+
+    </aside>
+
+    <main class="profile-content">
+
+      @if (successMessage) {
+
+        <div class="notice success-notice">
+
+          <i class="bi bi-check-circle"></i>
+
+          <span>
+            {{ successMessage }}
+          </span>
+
+          <button
+            type="button"
+            (click)="successMessage = ''"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+
+        </div>
+
+      }
+
+      @if (errorMessage) {
+
+        <div class="notice error-notice">
+
+          <i class="bi bi-exclamation-circle"></i>
+
+          <span>
+            {{ errorMessage }}
+          </span>
+
+          <button
+            type="button"
+            (click)="errorMessage = ''"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+
+        </div>
+
+      }
+
+      <div class="profile-header">
+
+        <div>
+
+          <span class="profile-label">
+            Account Information
+          </span>
+
+          <h1>
+            My Profile
+          </h1>
+
+          <p>
+            View your personal and account information.
+          </p>
+
+        </div>
+
+        @if (user) {
+
+          <span
+            class="account-status"
+            [class.inactive-status]="
+              user.status !== 'Active'
+            "
+          >
+            <span></span>
+            {{ user.status }}
+          </span>
+
+        }
+
+      </div>
+
+      @if (isLoading) {
+
+        <div class="profile-message">
+
+          <span class="loading-spinner"></span>
+
+          Loading your profile...
+
+        </div>
+
+      } @else if (
+        !user
+      ) {
+
+        <div class="profile-message error-message">
+
+          <i class="bi bi-exclamation-circle"></i>
+
+          Unable to display profile information.
+
+        </div>
+
+      } @else {
+
+        <div class="profile-body">
+
+          <div class="profile-photo-section">
+
+            <div class="profile-avatar">
+
+              @if (profileImageUrl) {
+
+                <img
+                  [src]="profileImageUrl"
+                  [alt]="getFullName()"
+                  (error)="handleProfileImageError()"
+                >
+
+              } @else {
+
+                <span>
+                  {{ getInitials() }}
+                </span>
+
+              }
+
+              @if (
+                isUploadingImage
+              ) {
+
+                <div class="image-loading-overlay">
+
+                  <span class="loading-spinner"></span>
+
+                </div>
+
+              }
+
+            </div>
+
+            <strong>
+              {{ getFullName() }}
+            </strong>
+
+            <span>
+              {{ user.role }}
+            </span>
+
+            <input
+              #profileImageInput
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              hidden
+              (change)="handleImageSelection($event)"
+            >
+
+            <button
+              type="button"
+              class="edit-photo-button"
+              [disabled]="
+                isUploadingImage
+                ||
+                isRemovingImage
+              "
+              (click)="openImageSelector()"
+            >
+              <i class="bi bi-camera"></i>
+
+              @if (isUploadingImage) {
+                Uploading...
+              } @else if (
+                user.profileImageUrl
+              ) {
+                Change Photo
+              } @else {
+                Upload Photo
+              }
+
+            </button>
+
+            @if (
+              user.profileImageUrl
+            ) {
+
+              <button
+                type="button"
+                class="remove-photo-button"
+                [disabled]="
+                  isUploadingImage
+                  ||
+                  isRemovingImage
+                "
+                (click)="removeProfileImage()"
+              >
+                <i class="bi bi-trash3"></i>
+
+                @if (isRemovingImage) {
+                  Removing...
+                } @else {
+                  Remove Photo
+                }
+
+              </button>
+
+            }
+
+            <small>
+              JPG, PNG or WEBP. Maximum size 5 MB.
+            </small>
+
+          </div>
+
+          <div class="profile-information">
+
+            <div class="information-title">
+
+              <div>
+
+                <h2>
+                  Personal Details
+                </h2>
+
+                <p>
+                  Information connected to your CampusFind account.
+                </p>
+
+              </div>
+
+              <a
+                class="edit-profile-link"
+                routerLink="/settings"
+              >
+                <i class="bi bi-pencil-square"></i>
+                Edit Information
+              </a>
+
+            </div>
+
+            <div class="details-grid">
+
+              <div class="detail-item">
+
+                <span class="detail-icon">
+                  <i class="bi bi-person"></i>
+                </span>
+
+                <div>
+
+                  <small>
+                    Full Name
+                  </small>
+
+                  <strong>
+                    {{ getFullName() }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span class="detail-icon">
+                  <i class="bi bi-envelope"></i>
+                </span>
+
+                <div>
+
+                  <small>
+                    Email Address
+                  </small>
+
+                  <strong>
+                    {{ user.email }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span class="detail-icon">
+                  <i class="bi bi-telephone"></i>
+                </span>
+
+                <div>
+
+                  <small>
+                    Phone Number
+                  </small>
+
+                  <strong>
+                    {{ getFormattedPhoneNumber() }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span class="detail-icon">
+                  <i class="bi bi-person-badge"></i>
+                </span>
+
+                <div>
+
+                  <small>
+                    Account Role
+                  </small>
+
+                  <strong>
+                    {{ user.role }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span class="detail-icon">
+                  <i class="bi bi-calendar3"></i>
+                </span>
+
+                <div>
+
+                  <small>
+                    Member Since
+                  </small>
+
+                  <strong>
+                    {{
+                      user.registrationDate |
+                      date:'dd MMMM yyyy'
+                    }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span class="detail-icon">
+                  <i class="bi bi-shield-check"></i>
+                </span>
+
+                <div>
+
+                  <small>
+                    Account Status
+                  </small>
+
+                  <strong>
+                    {{ user.status }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+    </main>
+
+  </div>
+
+</div>

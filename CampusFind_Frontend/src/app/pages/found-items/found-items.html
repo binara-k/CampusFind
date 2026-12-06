@@ -1,0 +1,228 @@
+<div class="list-page">
+
+  <div class="list-head">
+
+    <h1 class="page-title">
+      Found Items
+    </h1>
+
+    <div class="breadcrumb">
+      Home &nbsp;/&nbsp; Found Items
+    </div>
+
+  </div>
+
+  <div class="filters">
+
+    <input
+      type="search"
+      placeholder="Search found items..."
+      [(ngModel)]="searchText"
+    >
+
+    <select
+      [(ngModel)]="selectedCategoryName"
+    >
+
+      <option value="">
+        All Categories
+      </option>
+
+      @for (
+        category of categories;
+        track category.categoryId
+      ) {
+
+        <option
+          [value]="category.categoryName"
+        >
+          {{ category.categoryName }}
+        </option>
+
+      }
+
+    </select>
+
+    <select
+      [(ngModel)]="selectedSort"
+    >
+
+      <option value="newest">
+        Sort: Newest First
+      </option>
+
+      <option value="oldest">
+        Sort: Oldest First
+      </option>
+
+      <option value="az">
+        Name: A–Z
+      </option>
+
+      <option value="za">
+        Name: Z–A
+      </option>
+
+    </select>
+
+  </div>
+
+  @if (isLoading) {
+
+    <div class="message-box loading-message">
+
+      <span class="loading-spinner"></span>
+
+      Loading found items...
+
+    </div>
+
+  } @else if (errorMessage) {
+
+    <div class="message-box error-message">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+      <button
+        type="button"
+        class="retry-button"
+        (click)="loadFoundItems()"
+      >
+        Try Again
+      </button>
+
+    </div>
+
+  } @else {
+
+    <div class="items">
+
+      @for (
+        item of filteredFoundItems;
+        track item.foundItemId
+      ) {
+
+        <a
+          class="row"
+          [routerLink]="[
+            '/item',
+            'found',
+            item.foundItemId
+          ]"
+        >
+
+          <div class="thumb-wrapper">
+
+            @if (item.imageUrl) {
+
+              <img
+                class="thumb"
+                loading="lazy"
+                [src]="getImageUrl(item.imageUrl)"
+                [alt]="item.itemName"
+                (error)="handleImageError($event)"
+              >
+
+              <div
+                class="
+                  thumb-placeholder
+                  thumb-placeholder-hidden
+                "
+              >
+                <i class="bi bi-image"></i>
+              </div>
+
+            } @else {
+
+              <div class="thumb-placeholder">
+                <i class="bi bi-image"></i>
+              </div>
+
+            }
+
+          </div>
+
+          <div class="info">
+
+            <strong>
+              {{ item.itemName || 'Unnamed Item' }}
+            </strong>
+
+            <small>
+              <i class="bi bi-geo-alt"></i>
+
+              {{
+                item.foundLocation ||
+                'Location not provided'
+              }}
+            </small>
+
+            <small>
+              <i class="bi bi-calendar3"></i>
+
+              @if (
+                isValidDate(item.foundDate)
+              ) {
+
+                Found on
+                {{
+                  item.foundDate |
+                  date:'dd MMM yyyy'
+                }}
+
+              } @else {
+
+                Found date not provided
+
+              }
+            </small>
+
+          </div>
+
+          <span class="badge badge-category">
+            {{
+              item.categoryName ||
+              'Uncategorized'
+            }}
+          </span>
+
+          <span
+            class="badge"
+            [ngClass]="
+              getStatusClass(item.status)
+            "
+          >
+            {{ item.status || 'Unknown' }}
+          </span>
+
+        </a>
+
+      } @empty {
+
+        <div class="message-box empty-message">
+
+          <span class="empty-icon">
+            <i class="bi bi-box-seam"></i>
+          </span>
+
+          <strong>
+            No found items found
+          </strong>
+
+          <p>
+            No found-item reports match your search and filters.
+          </p>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>

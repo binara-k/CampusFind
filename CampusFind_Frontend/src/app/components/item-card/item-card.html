@@ -1,0 +1,60 @@
+<a
+  class="item-card"
+  [routerLink]="['/item', item.id]"
+>
+
+  <div class="image-wrap">
+
+    @if (item.image) {
+
+      <img
+        [src]="item.image"
+        [alt]="item.name"
+        (error)="handleImageError($event)"
+      >
+
+      <div class="image-placeholder image-placeholder-hidden">
+        <i class="bi bi-image"></i>
+        <span>No photo available</span>
+      </div>
+
+    } @else {
+
+      <div class="image-placeholder">
+        <i class="bi bi-image"></i>
+        <span>No photo available</span>
+      </div>
+
+    }
+
+    <span
+      class="badge"
+      [class.badge-green]="item.type === 'found'"
+      [class.badge-red]="item.type === 'lost'"
+    >
+      {{
+        item.type === 'lost'
+          ? 'Lost'
+          : 'Found'
+      }}
+    </span>
+
+  </div>
+
+  <div class="body">
+
+    <strong>
+      {{ item.name }}
+    </strong>
+
+    <small>
+      {{ item.location }}
+    </small>
+
+    <small>
+      {{ item.time }}
+    </small>
+
+  </div>
+
+</a>

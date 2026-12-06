@@ -1,0 +1,1313 @@
+<div class="reports-page">
+
+  <div class="page-heading">
+
+    <div>
+
+      <span class="page-label">
+        My Account
+      </span>
+
+      <h1>
+        My Reports
+      </h1>
+
+      <div class="breadcrumb">
+        Home &nbsp;/&nbsp; My Reports
+      </div>
+
+    </div>
+
+    <div class="heading-actions">
+
+      <a
+        class="report-button lost-button"
+        routerLink="/report-lost"
+      >
+        <i class="bi bi-search"></i>
+        Report Lost Item
+      </a>
+
+      <a
+        class="report-button found-button"
+        routerLink="/report-found"
+      >
+        <i class="bi bi-box-seam"></i>
+        Report Found Item
+      </a>
+
+    </div>
+
+  </div>
+
+  @if (successMessage) {
+
+    <div class="notice success-notice">
+
+      <i class="bi bi-check-circle"></i>
+
+      <span>
+        {{ successMessage }}
+      </span>
+
+      <button
+        type="button"
+        aria-label="Close success message"
+        (click)="successMessage = ''"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+  }
+
+  @if (errorMessage) {
+
+    <div class="notice error-notice">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+      <button
+        type="button"
+        aria-label="Close error message"
+        (click)="errorMessage = ''"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+  }
+
+  <div class="report-summary">
+
+    <button
+      type="button"
+      class="summary-filter"
+      [class.active]="
+        selectedFilter === 'all'
+      "
+      (click)="setFilter('all')"
+    >
+
+      <span class="summary-icon all-icon">
+        <i class="bi bi-files"></i>
+      </span>
+
+      <div>
+
+        <strong>
+          {{ reports.length }}
+        </strong>
+
+        <span>
+          All Reports
+        </span>
+
+      </div>
+
+    </button>
+
+    <button
+      type="button"
+      class="summary-filter"
+      [class.active]="
+        selectedFilter === 'lost'
+      "
+      (click)="setFilter('lost')"
+    >
+
+      <span class="summary-icon lost-icon">
+        <i class="bi bi-exclamation-circle"></i>
+      </span>
+
+      <div>
+
+        <strong>
+          {{ lostReportCount }}
+        </strong>
+
+        <span>
+          Lost Reports
+        </span>
+
+      </div>
+
+    </button>
+
+    <button
+      type="button"
+      class="summary-filter"
+      [class.active]="
+        selectedFilter === 'found'
+      "
+      (click)="setFilter('found')"
+    >
+
+      <span class="summary-icon found-icon">
+        <i class="bi bi-box-seam"></i>
+      </span>
+
+      <div>
+
+        <strong>
+          {{ foundReportCount }}
+        </strong>
+
+        <span>
+          Found Reports
+        </span>
+
+      </div>
+
+    </button>
+
+    <div class="summary-filter information-summary">
+
+      <span class="summary-icon claim-icon">
+        <i class="bi bi-clipboard-check"></i>
+      </span>
+
+      <div>
+
+        <strong>
+          {{ totalClaimCount }}
+        </strong>
+
+        <span>
+          Received Claims
+        </span>
+
+      </div>
+
+    </div>
+
+    <div class="summary-filter information-summary">
+
+      <span class="summary-icon handover-icon">
+        <i class="bi bi-arrow-left-right"></i>
+      </span>
+
+      <div>
+
+        <strong>
+          {{ pendingHandoverCount }}
+        </strong>
+
+        <span>
+          Pending Handovers
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  @if (isLoading) {
+
+    <div class="reports-message">
+
+      <span class="loading-spinner"></span>
+
+      Loading your reports...
+
+    </div>
+
+  } @else if (
+    filteredReports.length > 0
+  ) {
+
+    <div class="reports-list">
+
+      @for (
+        report of filteredReports;
+        track report.type + '-' + report.id
+      ) {
+
+        <article class="report-card">
+
+          <div class="report-image-wrapper">
+
+            @if (report.imageUrl) {
+
+              <img
+                class="report-image"
+                [src]="
+                  getImageUrl(
+                    report.imageUrl
+                  )
+                "
+                [alt]="report.itemName"
+                (error)="handleImageError($event)"
+              >
+
+              <div
+                class="
+                  report-placeholder
+                  placeholder-hidden
+                "
+              >
+                <i class="bi bi-image"></i>
+              </div>
+
+            } @else {
+
+              <div class="report-placeholder">
+                <i class="bi bi-image"></i>
+              </div>
+
+            }
+
+            <span
+              class="type-badge"
+              [class.lost-type]="
+                report.type === 'lost'
+              "
+              [class.found-type]="
+                report.type === 'found'
+              "
+            >
+              {{
+                report.type === 'lost'
+                  ? 'Lost Item'
+                  : 'Found Item'
+              }}
+            </span>
+
+            @if (
+              report.type === 'found'
+              &&
+              getClaimCount(report) > 0
+            ) {
+
+              <span class="image-claim-badge">
+                <i class="bi bi-person-check"></i>
+
+                {{
+                  getClaimCount(report)
+                }}
+                claim{{
+                  getClaimCount(report) === 1
+                    ? ''
+                    : 's'
+                }}
+              </span>
+
+            }
+
+          </div>
+
+          <div class="report-information">
+
+            <div class="report-title-row">
+
+              <div>
+
+                <h2>
+                  {{ report.itemName }}
+                </h2>
+
+                <span class="category">
+                  {{ report.categoryName }}
+                </span>
+
+              </div>
+
+              <span
+                class="status-badge"
+                [class.status-lost]="
+                  report.status === 'Lost'
+                "
+                [class.status-matched]="
+                  report.status === 'Matched'
+                "
+                [class.status-available]="
+                  report.status === 'Available'
+                "
+                [class.status-claimed]="
+                  report.status === 'Claimed'
+                "
+                [class.status-returned]="
+                  report.status === 'Returned'
+                "
+              >
+                {{ report.status }}
+              </span>
+
+            </div>
+
+            <p class="description">
+              {{ report.description }}
+            </p>
+
+            <div class="report-details">
+
+              <span>
+                <i class="bi bi-geo-alt"></i>
+                {{ report.location }}
+              </span>
+
+              <span>
+                <i class="bi bi-calendar3"></i>
+
+                {{
+                  report.itemDate |
+                  date:'dd MMM yyyy'
+                }}
+              </span>
+
+              <span>
+                <i class="bi bi-clock-history"></i>
+
+                Reported
+                {{
+                  report.reportDate |
+                  date:'dd MMM yyyy'
+                }}
+              </span>
+
+            </div>
+
+            @if (
+              report.type === 'found'
+            ) {
+
+              <div class="claim-overview">
+
+                <div>
+
+                  <span class="claim-overview-icon">
+                    <i class="bi bi-clipboard-check"></i>
+                  </span>
+
+                  <div>
+
+                    <small>
+                      Claims Received
+                    </small>
+
+                    <strong>
+                      {{ getClaimCount(report) }}
+                    </strong>
+
+                  </div>
+
+                </div>
+
+                <div>
+
+                  <span class="claim-overview-icon pending-claim-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                  </span>
+
+                  <div>
+
+                    <small>
+                      Pending Review
+                    </small>
+
+                    <strong>
+                      {{ getPendingClaimCount(report) }}
+                    </strong>
+
+                  </div>
+
+                </div>
+
+                @if (
+                  report.storageLocation
+                ) {
+
+                  <div class="storage-overview">
+
+                    <span class="claim-overview-icon location-icon">
+                      <i class="bi bi-building"></i>
+                    </span>
+
+                    <div>
+
+                      <small>
+                        Storage Location
+                      </small>
+
+                      <strong>
+                        {{ report.storageLocation }}
+                      </strong>
+
+                    </div>
+
+                  </div>
+
+                }
+
+              </div>
+
+              @if (
+                hasApprovedClaim(report)
+              ) {
+
+                <div class="handover-workflow">
+
+                  @if (
+                    getApprovedClaim(report);
+                    as approvedClaim
+                  ) {
+
+                    @if (
+                      approvedClaim.status === 'Approved'
+                      &&
+                      !approvedClaim.finderConfirmed
+                    ) {
+
+                      <i class="bi bi-box-arrow-right"></i>
+
+                      <div>
+
+                        <strong>
+                          Handover confirmation required
+                        </strong>
+
+                        <span>
+                          The claim has been approved. Give the item to the approved claimant, then confirm the handover.
+                        </span>
+
+                      </div>
+
+                    } @else if (
+                      approvedClaim.status ===
+                        'Awaiting Claimant Confirmation'
+                    ) {
+
+                      <i class="bi bi-hourglass-split"></i>
+
+                      <div>
+
+                        <strong>
+                          Waiting for claimant confirmation
+                        </strong>
+
+                        <span>
+                          You confirmed the handover. The claimant must now confirm receipt.
+                        </span>
+
+                      </div>
+
+                    } @else if (
+                      approvedClaim.status === 'Returned'
+                    ) {
+
+                      <i class="bi bi-check-circle"></i>
+
+                      <div>
+
+                        <strong>
+                          Return completed
+                        </strong>
+
+                        <span>
+                          Both users confirmed the handover and receipt.
+                        </span>
+
+                      </div>
+
+                    }
+
+                  }
+
+                </div>
+
+              }
+
+            }
+
+            <div class="report-actions">
+
+              <a
+                class="action-button view-action"
+                [routerLink]="[
+                  '/item',
+                  report.type,
+                  report.id
+                ]"
+              >
+                <i class="bi bi-eye"></i>
+                View
+              </a>
+
+              @if (
+                report.type === 'found'
+              ) {
+
+                <button
+                  type="button"
+                  class="action-button claims-action"
+                  (click)="openClaimsModal(report)"
+                >
+                  <i class="bi bi-people"></i>
+
+                  View Claims
+
+                  @if (
+                    getClaimCount(report) > 0
+                  ) {
+
+                    <span class="button-count">
+                      {{ getClaimCount(report) }}
+                    </span>
+
+                  }
+
+                </button>
+
+              }
+
+              <a
+                class="action-button edit-action"
+                [class.disabled-action]="
+                  !canModify(report)
+                "
+                [attr.aria-disabled]="
+                  !canModify(report)
+                "
+                [attr.tabindex]="
+                  canModify(report)
+                    ? 0
+                    : -1
+                "
+                [routerLink]="
+                  canModify(report)
+                    ? [
+                        '/edit-report',
+                        report.type,
+                        report.id
+                      ]
+                    : null
+                "
+                [title]="
+                  canModify(report)
+                    ? 'Edit this report'
+                    : 'This report can no longer be edited'
+                "
+              >
+                <i class="bi bi-pencil-square"></i>
+                Edit
+              </a>
+
+              <button
+                type="button"
+                class="action-button delete-action"
+                [disabled]="
+                  !canModify(report)
+                  ||
+                  isDeleting
+                "
+                [title]="
+                  canModify(report)
+                    ? 'Delete this report'
+                    : 'This report can no longer be deleted'
+                "
+                (click)="openDeleteModal(report)"
+              >
+
+                @if (
+                  isDeletingReport(report)
+                ) {
+
+                  <span class="small-spinner"></span>
+                  Deleting...
+
+                } @else {
+
+                  <i class="bi bi-trash3"></i>
+                  Delete
+
+                }
+
+              </button>
+
+            </div>
+
+            @if (!canModify(report)) {
+
+              <small class="modify-restriction">
+
+                <i class="bi bi-lock"></i>
+
+                This report cannot be edited or deleted because its recovery process has already started.
+
+              </small>
+
+            }
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-state">
+
+      <span class="empty-icon">
+        <i class="bi bi-file-earmark-text"></i>
+      </span>
+
+      <h2>
+        No reports found
+      </h2>
+
+      <p>
+
+        @if (
+          selectedFilter === 'lost'
+        ) {
+          You have not submitted any lost-item reports.
+        } @else if (
+          selectedFilter === 'found'
+        ) {
+          You have not submitted any found-item reports.
+        } @else {
+          You have not submitted any reports yet.
+        }
+
+      </p>
+
+    </div>
+
+  }
+
+</div>
+
+@if (
+  showClaimsModal
+  &&
+  selectedFoundReport
+) {
+
+  <div
+    class="modal-backdrop"
+    (click)="closeClaimsModal()"
+  >
+
+    <div
+      class="claims-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="claims-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="claims-modal-heading">
+
+        <div>
+
+          <span class="modal-label">
+            Found Item Claims
+          </span>
+
+          <h2 id="claims-modal-title">
+            {{ selectedFoundReport.itemName }}
+          </h2>
+
+          <p>
+            Review claims and manage the approved claimant handover.
+          </p>
+
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          aria-label="Close claims"
+          [disabled]="isConfirmingHandover"
+          (click)="closeClaimsModal()"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+
+      </div>
+
+      <div class="claims-modal-summary">
+
+        <div>
+
+          <i class="bi bi-clipboard-check"></i>
+
+          <span>
+
+            <strong>
+              {{
+                selectedFoundReport.claims.length
+              }}
+            </strong>
+
+            Total Claims
+
+          </span>
+
+        </div>
+
+        <div>
+
+          <i class="bi bi-hourglass-split"></i>
+
+          <span>
+
+            <strong>
+              {{
+                getPendingClaimCount(
+                  selectedFoundReport
+                )
+              }}
+            </strong>
+
+            Pending
+
+          </span>
+
+        </div>
+
+        <div>
+
+          <i class="bi bi-geo-alt"></i>
+
+          <span>
+
+            <strong>
+              {{
+                selectedFoundReport
+                  .storageLocation
+                ||
+                'Not provided'
+              }}
+            </strong>
+
+            Storage Location
+
+          </span>
+
+        </div>
+
+      </div>
+
+      @if (
+        selectedFoundReport.claims.length > 0
+      ) {
+
+        <div class="claim-list">
+
+          @for (
+            claim of selectedFoundReport.claims;
+            track claim.claimId
+          ) {
+
+            <article class="finder-claim-card">
+
+              <div class="claim-card-heading">
+
+                <div class="claimant-identity">
+
+                  <span class="claimant-avatar">
+                    <i class="bi bi-person"></i>
+                  </span>
+
+                  <div>
+
+                    <small>
+                      Claimant
+                    </small>
+
+                    <strong>
+                      {{ getClaimantName(claim) }}
+                    </strong>
+
+                    <span>
+                      Claimed
+                      {{
+                        claim.claimDate |
+                        date:'dd MMM yyyy'
+                      }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <span
+                  class="claim-status"
+                  [class.pending-claim-status]="
+                    claim.status === 'Pending'
+                  "
+                  [class.approved-claim-status]="
+                    claim.status === 'Approved'
+                  "
+                  [class.awaiting-claim-status]="
+                    claim.status ===
+                      'Awaiting Claimant Confirmation'
+                  "
+                  [class.rejected-claim-status]="
+                    claim.status === 'Rejected'
+                  "
+                  [class.returned-claim-status]="
+                    claim.status === 'Returned'
+                  "
+                >
+                  {{ claim.status }}
+                </span>
+
+              </div>
+
+              <div class="claim-contact-grid">
+
+                <div>
+
+                  <i class="bi bi-envelope"></i>
+
+                  <span>
+
+                    <small>
+                      Email
+                    </small>
+
+                    <strong>
+                      {{ getClaimantEmail(claim) }}
+                    </strong>
+
+                  </span>
+
+                </div>
+
+                <div>
+
+                  <i class="bi bi-telephone"></i>
+
+                  <span>
+
+                    <small>
+                      Phone
+                    </small>
+
+                    <strong>
+                      {{ getClaimantPhone(claim) }}
+                    </strong>
+
+                  </span>
+
+                </div>
+
+              </div>
+
+              <div class="claim-proof">
+
+                <small>
+                  Ownership Proof
+                </small>
+
+                <p>
+                  {{ claim.proofDescription }}
+                </p>
+
+              </div>
+
+              @if (
+                claim.status === 'Approved'
+                ||
+                claim.status ===
+                  'Awaiting Claimant Confirmation'
+                ||
+                claim.status === 'Returned'
+              ) {
+
+                <div class="confirmation-progress">
+
+                  <div
+                    class="confirmation-step"
+                    [class.completed]="
+                      claim.finderConfirmed
+                    "
+                  >
+
+                    <span>
+                      <i
+                        class="bi"
+                        [class.bi-check-lg]="
+                          claim.finderConfirmed
+                        "
+                        [class.bi-box-arrow-right]="
+                          !claim.finderConfirmed
+                        "
+                      ></i>
+                    </span>
+
+                    <div>
+
+                      <strong>
+                        Finder Confirmation
+                      </strong>
+
+                      <small>
+
+                        @if (
+                          claim.finderConfirmed
+                        ) {
+                          You confirmed the item handover.
+                        } @else {
+                          Waiting for your handover confirmation.
+                        }
+
+                      </small>
+
+                    </div>
+
+                  </div>
+
+                  <div
+                    class="confirmation-step"
+                    [class.completed]="
+                      claim.claimantConfirmed
+                    "
+                  >
+
+                    <span>
+                      <i
+                        class="bi"
+                        [class.bi-check-lg]="
+                          claim.claimantConfirmed
+                        "
+                        [class.bi-person-check]="
+                          !claim.claimantConfirmed
+                        "
+                      ></i>
+                    </span>
+
+                    <div>
+
+                      <strong>
+                        Claimant Confirmation
+                      </strong>
+
+                      <small>
+
+                        @if (
+                          claim.claimantConfirmed
+                        ) {
+                          The claimant confirmed receiving the item.
+                        } @else {
+                          Waiting for the claimant to confirm receipt.
+                        }
+
+                      </small>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              }
+
+              <div class="finder-claim-actions">
+
+                <a
+                  class="claim-view-button"
+                  [routerLink]="[
+                    '/item',
+                    'found',
+                    selectedFoundReport.id
+                  ]"
+                  (click)="closeClaimsModal()"
+                >
+                  <i class="bi bi-eye"></i>
+                  View Item
+                </a>
+
+                @if (
+                  canConfirmHandover(claim)
+                ) {
+
+                  <button
+                    type="button"
+                    class="confirm-handover-button"
+                    (click)="openHandoverModal(claim)"
+                  >
+                    <i class="bi bi-box-arrow-right"></i>
+                    Confirm Handover
+                  </button>
+
+                }
+
+                @if (
+                  claim.status ===
+                    'Awaiting Claimant Confirmation'
+                ) {
+
+                  <span class="waiting-label">
+                    <i class="bi bi-hourglass-split"></i>
+                    Waiting for claimant
+                  </span>
+
+                }
+
+                @if (
+                  claim.status === 'Returned'
+                ) {
+
+                  <span class="completed-label">
+                    <i class="bi bi-check-circle"></i>
+                    Return Completed
+                  </span>
+
+                }
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="claims-empty-state">
+
+          <span>
+            <i class="bi bi-clipboard-x"></i>
+          </span>
+
+          <h3>
+            No claims received
+          </h3>
+
+          <p>
+            No one has submitted a claim for this found item yet.
+          </p>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+}
+
+@if (
+  showHandoverModal
+  &&
+  selectedClaim
+) {
+
+  <div
+    class="modal-backdrop"
+    (click)="closeHandoverModal()"
+  >
+
+    <div
+      class="handover-confirmation-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="handover-confirm-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <span class="handover-modal-icon">
+        <i class="bi bi-box-arrow-right"></i>
+      </span>
+
+      <h2 id="handover-confirm-title">
+        Confirm item handover?
+      </h2>
+
+      <p>
+        Confirm this only after you have physically handed the item to
+        <strong>
+          {{ getClaimantName(selectedClaim) }}
+        </strong>.
+      </p>
+
+      <div class="handover-person">
+
+        <span>
+          <i class="bi bi-person"></i>
+        </span>
+
+        <div>
+
+          <small>
+            Approved Claimant
+          </small>
+
+          <strong>
+            {{ getClaimantName(selectedClaim) }}
+          </strong>
+
+          <p>
+            {{ getClaimantEmail(selectedClaim) }}
+            <br>
+            {{ getClaimantPhone(selectedClaim) }}
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="handover-warning">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+        <span>
+          After confirmation, the claimant will receive a notification asking them to confirm receipt. The return record is created only after the claimant confirms.
+        </span>
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="modal-cancel-button"
+          [disabled]="
+            isConfirmingHandover
+          "
+          (click)="closeHandoverModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="confirm-handover-modal-button"
+          [disabled]="
+            isConfirmingHandover
+          "
+          (click)="confirmHandover()"
+        >
+
+          @if (
+            isConfirmingHandover
+          ) {
+
+            <span class="modal-spinner"></span>
+            Confirming...
+
+          } @else {
+
+            <i class="bi bi-check2-circle"></i>
+            Confirm Handover
+
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+@if (
+  showDeleteModal
+  &&
+  reportToDelete
+) {
+
+  <div
+    class="modal-backdrop"
+    (click)="closeDeleteModal()"
+  >
+
+    <div
+      class="delete-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Close confirmation"
+        [disabled]="isDeleting"
+        (click)="closeDeleteModal()"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+      <span class="delete-modal-icon">
+        <i class="bi bi-trash3"></i>
+      </span>
+
+      <h2 id="delete-modal-title">
+        Delete report?
+      </h2>
+
+      <p>
+        Are you sure you want to delete the report for
+        <strong>
+          “{{ reportToDelete.itemName }}”
+        </strong>?
+      </p>
+
+      <div class="delete-warning">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+        <span>
+          This action cannot be undone.
+        </span>
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="modal-cancel-button"
+          [disabled]="isDeleting"
+          (click)="closeDeleteModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="modal-delete-button"
+          [disabled]="isDeleting"
+          (click)="confirmDelete()"
+        >
+
+          @if (isDeleting) {
+
+            <span class="modal-spinner"></span>
+            Deleting...
+
+          } @else {
+
+            <i class="bi bi-trash3"></i>
+            Delete Report
+
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

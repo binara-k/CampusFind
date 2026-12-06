@@ -1,0 +1,330 @@
+
+<div class="details-page">
+
+  @if (isLoading) {
+
+    <div class="details-message">
+      Loading item details...
+    </div>
+
+  } @else if (errorMessage) {
+
+    <div class="details-message error-message">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <p>
+        {{ errorMessage }}
+      </p>
+
+      <a
+        class="btn btn-light"
+        routerLink="/"
+      >
+        Return Home
+      </a>
+
+    </div>
+
+  } @else if (item) {
+
+    <div class="top">
+
+      <button
+        type="button"
+        class="top-link"
+        (click)="goBack()"
+      >
+        <i class="bi bi-arrow-left"></i>
+        Back to list
+      </button>
+
+      <button
+        type="button"
+        class="top-link"
+        (click)="shareItem()"
+      >
+        <i class="bi bi-share"></i>
+        Share
+      </button>
+
+    </div>
+
+    <div class="details-grid card">
+
+      <div class="gallery">
+
+        <div class="main-image-container">
+
+          @if (
+            item.imageUrl &&
+            !imageFailed
+          ) {
+
+            <img
+              class="main-image"
+              [src]="getImageUrl(item.imageUrl)"
+              [alt]="item.name"
+              (error)="handleImageError()"
+            >
+
+          } @else {
+
+            <div class="main-image-placeholder">
+
+              <i class="bi bi-image"></i>
+
+              <span>
+                No image available
+              </span>
+
+            </div>
+
+          }
+
+          <span
+            class="type-badge"
+            [class.lost-badge]="item.type === 'lost'"
+            [class.found-badge]="item.type === 'found'"
+          >
+            {{
+              item.type === 'lost'
+                ? 'Lost Item'
+                : 'Found Item'
+            }}
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="content">
+
+        <div class="title-row">
+
+          <h1>
+            {{ item.name }}
+          </h1>
+
+          <span
+            class="status-badge"
+            [class.status-lost]="item.status === 'Lost'"
+            [class.status-available]="item.status === 'Available'"
+            [class.status-matched]="item.status === 'Matched'"
+            [class.status-claimed]="item.status === 'Claimed'"
+            [class.status-returned]="item.status === 'Returned'"
+          >
+            {{ item.status }}
+          </span>
+
+        </div>
+
+        <p class="summary-line">
+
+          <i class="bi bi-geo-alt"></i>
+
+          {{ item.location }}
+
+        </p>
+
+        <p class="summary-line">
+
+          <i class="bi bi-calendar3"></i>
+
+          {{
+            item.date |
+            date:'dd MMM yyyy'
+          }}
+
+        </p>
+
+        <div class="description-section">
+
+          <h2>
+            Description
+          </h2>
+
+          <p>
+            {{ item.description }}
+          </p>
+
+        </div>
+
+        <dl>
+
+          <dt>
+            Category
+          </dt>
+
+          <dd>
+            {{ item.category }}
+          </dd>
+
+          <dt>
+            {{
+              item.type === 'lost'
+                ? 'Lost Date'
+                : 'Found Date'
+            }}
+          </dt>
+
+          <dd>
+            {{
+              item.date |
+              date:'dd MMM yyyy'
+            }}
+          </dd>
+
+          <dt>
+            Location
+          </dt>
+
+          <dd>
+            {{ item.location }}
+          </dd>
+
+          <dt>
+            Reported By
+          </dt>
+
+          <dd>
+            {{ item.reportedBy }}
+            ({{ item.reportedByRole }})
+          </dd>
+
+          @if (item.reportDate) {
+
+            <dt>
+              Report Date
+            </dt>
+
+            <dd>
+              {{
+                item.reportDate |
+                date:'dd MMM yyyy'
+              }}
+            </dd>
+
+          }
+
+        </dl>
+
+      </div>
+
+    </div>
+
+    @if (
+      item.type === 'found' ||
+      currentUserId !== item.reportedByUserId
+    ) {
+
+      <div class="claim card">
+
+        <span class="claim-icon">
+          <i class="bi bi-info-circle"></i>
+        </span>
+
+        <div>
+
+          <strong>
+
+            @if (
+              item.type === 'found' &&
+              item.status === 'Available'
+            ) {
+              Is this your item?
+            } @else if (
+              item.type === 'found' &&
+              item.status === 'Claimed'
+            ) {
+              This item has a claim
+            } @else if (
+              item.type === 'found' &&
+              item.status === 'Returned'
+            ) {
+              Item successfully returned
+            } @else {
+              Have you found this item?
+            }
+
+          </strong>
+
+          <small>
+
+            @if (
+              item.type === 'found' &&
+              item.status === 'Available'
+            ) {
+              Submit a claim with proof of ownership.
+            } @else if (
+              item.type === 'found' &&
+              item.status === 'Claimed'
+            ) {
+              This item is currently involved in a claim process.
+            } @else if (
+              item.type === 'found' &&
+              item.status === 'Returned'
+            ) {
+              This item has already been returned to its owner.
+            } @else {
+              Submit a found-item report so the owner can be notified.
+            }
+
+          </small>
+
+        </div>
+
+        @if (
+          item.type === 'found' &&
+          item.status === 'Available'
+        ) {
+
+          <a
+            class="btn btn-primary"
+            [routerLink]="[
+              '/claim',
+              item.id
+            ]"
+          >
+            Claim Item
+          </a>
+
+        } @else if (
+          item.type === 'found' &&
+          item.status === 'Claimed'
+        ) {
+
+          <span class="item-action-message claimed-message">
+            <i class="bi bi-hourglass-split"></i>
+            Claim in progress
+          </span>
+
+        } @else if (
+          item.type === 'found' &&
+          item.status === 'Returned'
+        ) {
+
+          <span class="item-action-message returned-message">
+            <i class="bi bi-check-circle"></i>
+            Returned to owner
+          </span>
+
+        } @else {
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="reportFound()"
+          >
+            Report Found
+          </button>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+</div>

@@ -1,0 +1,739 @@
+
+<div class="settings-page">
+
+  <div class="settings-card">
+
+    <aside class="settings-sidebar">
+
+      <div class="sidebar-heading">
+        My Account
+      </div>
+
+      <a routerLink="/profile">
+        <i class="bi bi-person"></i>
+        Profile
+      </a>
+
+      <a routerLink="/my-reports">
+        <i class="bi bi-file-earmark-text"></i>
+        My Reports
+      </a>
+
+      <a routerLink="/my-claims">
+        <i class="bi bi-clipboard-check"></i>
+        My Claims
+      </a>
+
+      <a routerLink="/notifications">
+        <i class="bi bi-bell"></i>
+        Notifications
+      </a>
+
+      <a
+        routerLink="/settings"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <i class="bi bi-gear"></i>
+        Settings
+      </a>
+
+    </aside>
+
+    <main class="settings-content">
+
+      @if (successMessage) {
+        <div class="notice success-notice">
+          <i class="bi bi-check-circle"></i>
+          <span>{{ successMessage }}</span>
+          <button
+            type="button"
+            (click)="successMessage = ''"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
+
+      @if (infoMessage) {
+        <div class="notice info-notice">
+          <i class="bi bi-info-circle"></i>
+          <span>{{ infoMessage }}</span>
+          <button
+            type="button"
+            (click)="infoMessage = ''"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
+
+      @if (errorMessage) {
+        <div class="notice error-notice">
+          <i class="bi bi-exclamation-circle"></i>
+          <span>{{ errorMessage }}</span>
+          <button
+            type="button"
+            (click)="errorMessage = ''"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
+
+      <div class="settings-header">
+
+        <div>
+          <span class="settings-label">
+            Account Management
+          </span>
+
+          <h1>Settings</h1>
+
+          <p>
+            Update your personal details, password and account preferences.
+          </p>
+        </div>
+
+        @if (user) {
+          <div class="header-user">
+
+            <span class="header-avatar">
+
+              @if (profileImageUrl) {
+                <img
+                  [src]="profileImageUrl"
+                  [alt]="getFullName()"
+                >
+              } @else {
+                {{ getInitials() }}
+              }
+
+            </span>
+
+            <div>
+              <strong>{{ getFullName() }}</strong>
+              <small>{{ user.role }}</small>
+            </div>
+
+          </div>
+        }
+
+      </div>
+
+      @if (isLoading) {
+        <div class="settings-message">
+          <span class="loading-spinner"></span>
+          Loading account settings...
+        </div>
+      } @else if (user) {
+
+        <div class="settings-body">
+
+          <div class="section-tabs">
+
+            <button
+              type="button"
+              [class.active]="activeSection === 'profile'"
+              (click)="setSection('profile')"
+            >
+              <i class="bi bi-person-lines-fill"></i>
+              <span>Personal Details</span>
+            </button>
+
+            <button
+              type="button"
+              [class.active]="activeSection === 'password'"
+              (click)="setSection('password')"
+            >
+              <i class="bi bi-shield-lock"></i>
+              <span>Change Password</span>
+            </button>
+
+            <button
+              type="button"
+              [class.active]="activeSection === 'account'"
+              (click)="setSection('account')"
+            >
+              <i class="bi bi-person-gear"></i>
+              <span>Account</span>
+            </button>
+
+          </div>
+
+          <div class="section-content">
+
+            @if (activeSection === 'profile') {
+
+              <section>
+
+                <div class="section-heading">
+
+                  <span class="section-icon">
+                    <i class="bi bi-person"></i>
+                  </span>
+
+                  <div>
+                    <h2>Personal Information</h2>
+                    <p>
+                      Update the information connected to your CampusFind account.
+                    </p>
+                  </div>
+
+                </div>
+
+                <form
+                  class="settings-form"
+                  (ngSubmit)="saveProfile()"
+                  novalidate
+                >
+
+                  <div class="form-grid">
+
+                    <div class="form-group">
+
+                      <label for="firstName">
+                        First Name
+                        <span>*</span>
+                      </label>
+
+                      <div
+                        class="input-wrapper"
+                        [class.invalid-input]="firstNameInvalid"
+                      >
+                        <i class="bi bi-person"></i>
+
+                        <input
+                          id="firstName"
+                          name="firstName"
+                          type="text"
+                          maxlength="50"
+                          [(ngModel)]="profileForm.firstName"
+                        >
+                      </div>
+
+                      @if (firstNameInvalid) {
+                        <small class="field-error">
+                          Enter a valid first name with no more than 50 characters.
+                        </small>
+                      }
+
+                    </div>
+
+                    <div class="form-group">
+
+                      <label for="lastName">
+                        Last Name
+                        <span>*</span>
+                      </label>
+
+                      <div
+                        class="input-wrapper"
+                        [class.invalid-input]="lastNameInvalid"
+                      >
+                        <i class="bi bi-person"></i>
+
+                        <input
+                          id="lastName"
+                          name="lastName"
+                          type="text"
+                          maxlength="50"
+                          [(ngModel)]="profileForm.lastName"
+                        >
+                      </div>
+
+                      @if (lastNameInvalid) {
+                        <small class="field-error">
+                          Enter a valid last name with no more than 50 characters.
+                        </small>
+                      }
+
+                    </div>
+
+                    <div class="form-group">
+
+                      <label for="email">
+                        Email Address
+                        <span>*</span>
+                      </label>
+
+                      <div
+                        class="input-wrapper"
+                        [class.invalid-input]="emailInvalid"
+                      >
+                        <i class="bi bi-envelope"></i>
+
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          maxlength="100"
+                          [(ngModel)]="profileForm.email"
+                        >
+                      </div>
+
+                      @if (emailInvalid) {
+                        <small class="field-error">
+                          Enter a valid email address.
+                        </small>
+                      }
+
+                    </div>
+
+                    <div class="form-group">
+
+                      <label for="phoneNumber">
+                        Phone Number
+                      </label>
+
+                      <div
+                        class="input-wrapper"
+                        [class.invalid-input]="phoneInvalid"
+                      >
+                        <i class="bi bi-telephone"></i>
+
+                        <input
+                          id="phoneNumber"
+                          name="phoneNumber"
+                          type="tel"
+                          maxlength="15"
+                          placeholder="+94 77 123 4567"
+                          [(ngModel)]="profileForm.phoneNumber"
+                        >
+                      </div>
+
+                      @if (phoneInvalid) {
+                        <small class="field-error">
+                          Enter a valid phone number with 9 to 15 characters.
+                        </small>
+                      }
+
+                    </div>
+
+                  </div>
+
+                  <div class="readonly-information">
+
+                    <div>
+                      <small>Account Role</small>
+                      <strong>{{ user.role }}</strong>
+                    </div>
+
+                    <div>
+                      <small>Account Status</small>
+                      <strong>{{ user.status }}</strong>
+                    </div>
+
+                    <div>
+                      <small>Registration Date</small>
+                      <strong>
+                        {{ user.registrationDate | date:'dd MMMM yyyy' }}
+                      </strong>
+                    </div>
+
+                  </div>
+
+                  <div class="form-actions">
+
+                    <button
+                      type="button"
+                      class="secondary-button"
+                      [disabled]="isSavingProfile || !hasProfileChanges"
+                      (click)="resetProfileForm()"
+                    >
+                      Reset Changes
+                    </button>
+
+                    <button
+                      type="submit"
+                      class="primary-button"
+                      [title]="
+                        hasProfileChanges
+                          ? 'Save your changes'
+                          : 'No changes to save'
+                      "
+                      [disabled]="isSavingProfile || !hasProfileChanges"
+                    >
+
+                      @if (isSavingProfile) {
+                        <span class="button-spinner"></span>
+                        Saving...
+                      } @else {
+                        <i class="bi bi-check2-circle"></i>
+                        Save Changes
+                      }
+
+                    </button>
+
+                  </div>
+
+                </form>
+
+              </section>
+
+            }
+
+            @if (activeSection === 'password') {
+
+              <section>
+
+                <div class="section-heading">
+
+                  <span class="section-icon">
+                    <i class="bi bi-shield-lock"></i>
+                  </span>
+
+                  <div>
+                    <h2>Change Password</h2>
+                    <p>
+                      Enter your current password before choosing a new one.
+                    </p>
+                  </div>
+
+                </div>
+
+                <form
+                  class="settings-form password-form"
+                  (ngSubmit)="changePassword()"
+                  novalidate
+                >
+
+                  <div class="form-group">
+
+                    <label for="currentPassword">
+                      Current Password
+                      <span>*</span>
+                    </label>
+
+                    <div
+                      class="input-wrapper password-wrapper"
+                      [class.invalid-input]="currentPasswordInvalid"
+                    >
+
+                      <i class="bi bi-lock"></i>
+
+                      <input
+                        id="currentPassword"
+                        name="currentPassword"
+                        [type]="showCurrentPassword ? 'text' : 'password'"
+                        [(ngModel)]="passwordForm.currentPassword"
+                      >
+
+                      <button
+                        type="button"
+                        class="password-toggle"
+                        (click)="showCurrentPassword = !showCurrentPassword"
+                      >
+                        <i
+                          class="bi"
+                          [class.bi-eye]="!showCurrentPassword"
+                          [class.bi-eye-slash]="showCurrentPassword"
+                        ></i>
+                      </button>
+
+                    </div>
+
+                    @if (currentPasswordInvalid) {
+                      <small class="field-error">
+                        Current password is required.
+                      </small>
+                    }
+
+                  </div>
+
+                  <div class="form-group">
+
+                    <label for="newPassword">
+                      New Password
+                      <span>*</span>
+                    </label>
+
+                    <div
+                      class="input-wrapper password-wrapper"
+                      [class.invalid-input]="newPasswordInvalid"
+                    >
+
+                      <i class="bi bi-key"></i>
+
+                      <input
+                        id="newPassword"
+                        name="newPassword"
+                        [type]="showNewPassword ? 'text' : 'password'"
+                        [(ngModel)]="passwordForm.newPassword"
+                      >
+
+                      <button
+                        type="button"
+                        class="password-toggle"
+                        (click)="showNewPassword = !showNewPassword"
+                      >
+                        <i
+                          class="bi"
+                          [class.bi-eye]="!showNewPassword"
+                          [class.bi-eye-slash]="showNewPassword"
+                        ></i>
+                      </button>
+
+                    </div>
+
+                    @if (newPasswordInvalid) {
+                      <small class="field-error">
+                        New password must contain 8–64 characters, including uppercase, lowercase, number and special character.
+                      </small>
+                    }
+
+                  </div>
+
+                  <div class="form-group">
+
+                    <label for="confirmPassword">
+                      Confirm New Password
+                      <span>*</span>
+                    </label>
+
+                    <div
+                      class="input-wrapper password-wrapper"
+                      [class.invalid-input]="confirmPasswordInvalid"
+                    >
+
+                      <i class="bi bi-key-fill"></i>
+
+                      <input
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        [type]="showConfirmPassword ? 'text' : 'password'"
+                        [(ngModel)]="passwordForm.confirmPassword"
+                      >
+
+                      <button
+                        type="button"
+                        class="password-toggle"
+                        (click)="showConfirmPassword = !showConfirmPassword"
+                      >
+                        <i
+                          class="bi"
+                          [class.bi-eye]="!showConfirmPassword"
+                          [class.bi-eye-slash]="showConfirmPassword"
+                        ></i>
+                      </button>
+
+                    </div>
+
+                    @if (confirmPasswordInvalid) {
+                      <small class="field-error">
+                        Confirm password must match the new password.
+                      </small>
+                    }
+
+                  </div>
+
+                  <div class="password-requirements">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    <span>
+                      Use 8–64 characters, including uppercase, lowercase, number and special character. Your new password must be different from the current password.
+                    </span>
+
+                  </div>
+
+                  <div class="form-actions">
+
+                    <button
+                      type="submit"
+                      class="primary-button"
+                      [disabled]="isChangingPassword"
+                    >
+
+                      @if (isChangingPassword) {
+                        <span class="button-spinner"></span>
+                        Updating...
+                      } @else {
+                        <i class="bi bi-shield-check"></i>
+                        Change Password
+                      }
+
+                    </button>
+
+                  </div>
+
+                </form>
+
+              </section>
+
+            }
+
+            @if (activeSection === 'account') {
+
+              <section>
+
+                <div class="section-heading">
+
+                  <span class="section-icon">
+                    <i class="bi bi-person-gear"></i>
+                  </span>
+
+                  <div>
+                    <h2>Account Management</h2>
+                    <p>
+                      Review your account information and manage account access.
+                    </p>
+                  </div>
+
+                </div>
+
+                <div class="account-information">
+
+                  <div>
+                    <span class="account-info-icon">
+                      <i class="bi bi-person-badge"></i>
+                    </span>
+                    <div>
+                      <small>Account Role</small>
+                      <strong>{{ user.role }}</strong>
+                    </div>
+                  </div>
+
+                  <div>
+                    <span class="account-info-icon">
+                      <i class="bi bi-shield-check"></i>
+                    </span>
+                    <div>
+                      <small>Account Status</small>
+                      <strong>{{ user.status }}</strong>
+                    </div>
+                  </div>
+
+                  <div>
+                    <span class="account-info-icon">
+                      <i class="bi bi-calendar3"></i>
+                    </span>
+                    <div>
+                      <small>Member Since</small>
+                      <strong>
+                        {{ user.registrationDate | date:'dd MMMM yyyy' }}
+                      </strong>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="danger-zone">
+
+                  <div class="danger-heading">
+
+                    <span>
+                      <i class="bi bi-exclamation-triangle"></i>
+                    </span>
+
+                    <div>
+                      <h3>Deactivate Account</h3>
+                      <p>
+                        Your account will become inactive and you will no longer be able to log in.
+                      </p>
+                    </div>
+
+                  </div>
+
+                  @if (user.role.toLowerCase() === 'admin') {
+
+                    <div class="admin-warning">
+                      <i class="bi bi-shield-lock"></i>
+                      Administrator accounts cannot be deactivated from this page.
+                    </div>
+
+                  } @else {
+
+                    <button
+                      type="button"
+                      class="danger-button"
+                      (click)="openDeactivateModal()"
+                    >
+                      <i class="bi bi-person-x"></i>
+                      Deactivate Account
+                    </button>
+
+                  }
+
+                </div>
+
+              </section>
+
+            }
+
+          </div>
+
+        </div>
+
+      }
+
+    </main>
+
+  </div>
+
+</div>
+
+@if (showDeactivateModal) {
+
+  <div
+    class="modal-backdrop"
+    (click)="closeDeactivateModal()"
+  >
+
+    <div
+      class="deactivate-modal"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+
+      <span class="modal-icon">
+        <i class="bi bi-person-x"></i>
+      </span>
+
+      <h2>
+        Deactivate your account?
+      </h2>
+
+      <p>
+        You will be logged out immediately and will not be able to log in while the account is inactive.
+      </p>
+
+      <div class="modal-warning">
+        <i class="bi bi-exclamation-triangle"></i>
+        Your existing reports, claims and return records will remain in the database.
+      </div>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          [disabled]="isDeactivating"
+          (click)="closeDeactivateModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="deactivate-button"
+          [disabled]="isDeactivating"
+          (click)="deactivateAccount()"
+        >
+
+          @if (isDeactivating) {
+            Deactivating...
+          } @else {
+            Deactivate Account
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

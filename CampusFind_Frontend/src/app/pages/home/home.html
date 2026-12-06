@@ -1,0 +1,376 @@
+@if (showWelcomeMessage) {
+
+  <div class="welcome-toast">
+
+    <span class="welcome-icon">
+      <i class="bi bi-check-lg"></i>
+    </span>
+
+    <div class="welcome-message-text">
+
+      <strong>
+        Welcome back,
+        {{ welcomeName }}!
+      </strong>
+
+      <small>
+        You have successfully signed in
+        to CampusFind.
+      </small>
+
+    </div>
+
+    <button
+      type="button"
+      aria-label="Close welcome message"
+      (click)="closeWelcomeMessage()"
+    >
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+  </div>
+
+}
+
+<section class="hero">
+
+  <div class="hero-copy">
+
+    <h1>
+      Find what’s lost.<br>
+
+      <span class="green-text">
+        Reunite what matters.
+      </span>
+    </h1>
+
+    <p>
+      CampusFind helps students and staff
+      easily report, find and return lost
+      and found items within the university
+      community.
+    </p>
+
+    <div class="hero-actions">
+
+      <a
+        class="btn btn-primary"
+        routerLink="/report-lost"
+      >
+        <i class="bi bi-search"></i>
+
+        Report Lost Item
+      </a>
+
+      <a
+        class="btn btn-light"
+        routerLink="/report-found"
+      >
+        <i class="bi bi-box-seam"></i>
+
+        Report Found Item
+      </a>
+
+    </div>
+
+  </div>
+
+  <div class="illustration">
+
+    <img
+      src="assets/images/home page.png"
+      alt="Student using CampusFind"
+      class="hero-image"
+    >
+
+  </div>
+
+</section>
+
+<section class="page-shell">
+
+  @if (errorMessage) {
+
+    <div class="home-error-message">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+      <button
+        type="button"
+        (click)="loadHomeData()"
+      >
+        Try Again
+      </button>
+
+    </div>
+
+  }
+
+  <div class="stats">
+
+    <a
+      routerLink="/lost-items"
+      class="stat card stat-link"
+    >
+
+      <i
+        class="bi bi-exclamation-circle red"
+      ></i>
+
+      <div>
+
+        @if (isLoading) {
+          <strong class="loading-number">
+            —
+          </strong>
+        } @else {
+          <strong>
+            {{ lostItemCount }}
+          </strong>
+        }
+
+        <span>
+          Lost Items
+        </span>
+
+      </div>
+
+    </a>
+
+    <a
+      routerLink="/found-items"
+      class="stat card stat-link"
+    >
+
+      <i
+        class="bi bi-box-seam green"
+      ></i>
+
+      <div>
+
+        @if (isLoading) {
+          <strong class="loading-number">
+            —
+          </strong>
+        } @else {
+          <strong>
+            {{ foundItemCount }}
+          </strong>
+        }
+
+        <span>
+          Found Items
+        </span>
+
+      </div>
+
+    </a>
+
+    <a
+      routerLink="/returned-items"
+      class="stat card stat-link"
+    >
+
+      <i
+        class="bi bi-arrow-repeat blue"
+      ></i>
+
+      <div>
+
+        @if (isLoading) {
+          <strong class="loading-number">
+            —
+          </strong>
+        } @else {
+          <strong>
+            {{ returnedItemCount }}
+          </strong>
+        }
+
+        <span>
+          Items Returned
+        </span>
+
+      </div>
+
+    </a>
+
+    <a
+      routerLink="/statistics"
+      class="stat card stat-link"
+    >
+
+      <i
+        class="bi bi-graph-up-arrow orange"
+      ></i>
+
+      <div>
+
+        @if (isLoading) {
+          <strong class="loading-number">
+            —
+          </strong>
+        } @else {
+          <strong>
+            {{ successRate }}%
+          </strong>
+        }
+
+        <span>
+          Success Rate
+        </span>
+
+      </div>
+
+    </a>
+
+  </div>
+
+  <div class="section-head">
+
+    <h2>
+      Recently Added Items
+    </h2>
+
+    <a routerLink="/lost-items">
+      View all
+
+      <i class="bi bi-arrow-right"></i>
+    </a>
+
+  </div>
+
+  @if (isLoading) {
+
+    <div class="recent-loading">
+
+      <div class="recent-skeleton"></div>
+      <div class="recent-skeleton"></div>
+      <div class="recent-skeleton"></div>
+      <div class="recent-skeleton"></div>
+      <div class="recent-skeleton"></div>
+
+    </div>
+
+  } @else if (
+    !errorMessage &&
+    recentItems.length > 0
+  ) {
+
+    <div class="recent-grid">
+
+      @for (
+        item of recentItems;
+        track item.type + '-' + item.id
+      ) {
+
+        <a
+          class="recent-card"
+          [routerLink]="[
+            '/item',
+            item.type.toLowerCase(),
+            item.id
+          ]"
+        >
+
+          <div class="recent-image-container">
+
+            @if (item.imageUrl) {
+
+              <img
+                class="recent-image"
+                [src]="getImageUrl(item.imageUrl)"
+                [alt]="item.itemName"
+                (error)="handleImageError($event)"
+              >
+
+              <div
+                class="recent-placeholder hidden-placeholder"
+              >
+                <i class="bi bi-image"></i>
+              </div>
+
+            } @else {
+
+              <div class="recent-placeholder">
+                <i class="bi bi-image"></i>
+              </div>
+
+            }
+
+            <span
+              class="recent-type"
+              [class.lost-type]="item.type === 'Lost'"
+              [class.found-type]="item.type === 'Found'"
+            >
+              {{ item.type }}
+            </span>
+
+          </div>
+
+          <div class="recent-card-content">
+
+            <h3>
+              {{ item.itemName }}
+            </h3>
+
+            <p class="recent-location">
+
+              <i class="bi bi-geo-alt"></i>
+
+              <span>
+                {{ item.location }}
+              </span>
+
+            </p>
+
+            <p class="recent-date">
+
+              <i class="bi bi-calendar3"></i>
+
+              <span>
+
+                @if (item.type === 'Lost') {
+                  Lost on
+                } @else {
+                  Found on
+                }
+
+                {{ item.itemDate | date:'dd MMM yyyy' }}
+
+              </span>
+
+            </p>
+
+          </div>
+
+        </a>
+
+      }
+
+    </div>
+
+  } @else if (!errorMessage) {
+
+    <div class="no-recent-items">
+
+      <i class="bi bi-inbox"></i>
+
+      <h3>
+        No items have been reported yet
+      </h3>
+
+      <p>
+        Newly reported lost and found items
+        will appear here.
+      </p>
+
+    </div>
+
+  }
+
+</section>

@@ -1,0 +1,521 @@
+
+<div class="form-page">
+
+  <div class="back-title">
+
+    <a
+      class="back"
+      routerLink="/"
+      aria-label="Go back to home"
+    >
+      ←
+    </a>
+
+    <div>
+      <h1 class="page-title">
+        Report Found Item
+      </h1>
+
+      <div class="breadcrumb">
+        Home &nbsp;/&nbsp; Report Found Item
+      </div>
+    </div>
+
+  </div>
+
+  <div class="notice green information-notice">
+    ⓘ &nbsp; Thank you for helping. Please provide enough
+    details to identify the found item. The description must
+    contain at least 50 characters.
+  </div>
+
+  @if (errorMessage) {
+    <div class="notice red">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <form
+    #reportForm="ngForm"
+    class="card form-card"
+    novalidate
+    (ngSubmit)="submit(reportForm)"
+  >
+
+    <div class="form-grid">
+
+      <div class="field">
+
+        <label for="itemName">
+          Item Name *
+        </label>
+
+        <input
+          #itemName="ngModel"
+          id="itemName"
+          type="text"
+          name="name"
+          [(ngModel)]="form.name"
+          placeholder="e.g., Black Umbrella"
+          required
+          minlength="2"
+          maxlength="100"
+          [class.input-invalid]="
+            itemName.invalid &&
+            (itemName.touched || submittedAttempt)
+          "
+        >
+
+        @if (
+          itemName.invalid &&
+          (itemName.touched || submittedAttempt)
+        ) {
+          <small class="field-error">
+
+            @if (itemName.errors?.['required']) {
+              Item name is required.
+            }
+
+            @if (itemName.errors?.['minlength']) {
+              Item name must contain at least 2 characters.
+            }
+
+          </small>
+        }
+
+      </div>
+
+      <div class="field">
+
+        <label for="category">
+          Category *
+        </label>
+
+        <select
+          #category="ngModel"
+          id="category"
+          name="categoryId"
+          [(ngModel)]="form.categoryId"
+          required
+          [disabled]="isLoadingCategories"
+          [class.input-invalid]="
+            category.invalid &&
+            (category.touched || submittedAttempt)
+          "
+        >
+
+          <option
+            value=""
+            disabled
+          >
+            @if (isLoadingCategories) {
+              Loading categories...
+            } @else {
+              Select Category
+            }
+          </option>
+
+          @for (
+            categoryItem of categories;
+            track categoryItem.categoryId
+          ) {
+            <option
+              [value]="categoryItem.categoryId"
+            >
+              {{ categoryItem.categoryName }}
+            </option>
+          }
+
+        </select>
+
+        @if (
+          category.invalid &&
+          (category.touched || submittedAttempt)
+        ) {
+          <small class="field-error">
+            Please select a category.
+          </small>
+        }
+
+        @if (categoryErrorMessage) {
+          <small class="field-error">
+            {{ categoryErrorMessage }}
+          </small>
+        }
+
+      </div>
+
+      <div class="field full">
+
+        <label for="description">
+          Description *
+        </label>
+
+        <textarea
+          #description="ngModel"
+          id="description"
+          name="description"
+          [(ngModel)]="form.description"
+          rows="5"
+          required
+          minlength="50"
+          maxlength="500"
+          placeholder="Describe the item in detail, including its colour, brand, size, special marks, contents, or other identifying features..."
+          [class.input-invalid]="
+            description.invalid &&
+            (description.touched || submittedAttempt)
+          "
+        ></textarea>
+
+        <div class="description-feedback">
+
+          <span
+            class="counter"
+            [class.counter-valid]="
+              form.description.trim().length >= 50
+            "
+            [class.counter-invalid]="
+              form.description.length > 0 &&
+              form.description.trim().length < 50
+            "
+          >
+            {{ form.description.trim().length }}/500 characters
+          </span>
+
+          @if (
+            form.description.length === 0
+          ) {
+            <span class="description-hint">
+              Minimum 50 characters required.
+            </span>
+          } @else if (
+            form.description.trim().length < 50
+          ) {
+            <span
+              class="
+                description-hint
+                description-hint-warning
+              "
+            >
+              Add
+              {{
+                50 -
+                form.description.trim().length
+              }}
+              more characters.
+            </span>
+          } @else {
+            <span
+              class="
+                description-hint
+                description-hint-valid
+              "
+            >
+              ✓ Description is detailed enough.
+            </span>
+          }
+
+        </div>
+
+        @if (
+          description.invalid &&
+          (description.touched || submittedAttempt)
+        ) {
+          <small class="field-error">
+
+            @if (description.errors?.['required']) {
+              Description is required.
+            }
+
+            @if (description.errors?.['minlength']) {
+              Description must contain at least 50 characters.
+            }
+
+          </small>
+        }
+
+      </div>
+
+      <div class="field">
+
+        <label for="foundDate">
+          Found Date *
+        </label>
+
+        <input
+          #foundDate="ngModel"
+          id="foundDate"
+          type="date"
+          name="date"
+          [(ngModel)]="form.date"
+          required
+          [max]="today"
+          [class.input-invalid]="
+            foundDate.invalid &&
+            (foundDate.touched || submittedAttempt)
+          "
+        >
+
+        @if (
+          foundDate.invalid &&
+          (foundDate.touched || submittedAttempt)
+        ) {
+          <small class="field-error">
+            Please select the found date.
+          </small>
+        }
+
+      </div>
+
+      <div class="field">
+
+        <label for="foundTime">
+          Found Time (Optional)
+        </label>
+
+        <input
+          id="foundTime"
+          type="time"
+          name="time"
+          [(ngModel)]="form.time"
+        >
+
+      </div>
+
+      <div class="field full">
+
+        <label for="foundLocation">
+          Found Location *
+        </label>
+
+        <input
+          #foundLocation="ngModel"
+          id="foundLocation"
+          type="text"
+          name="location"
+          [(ngModel)]="form.location"
+          placeholder="e.g., Near Bus Stop"
+          required
+          minlength="2"
+          maxlength="100"
+          [class.input-invalid]="
+            foundLocation.invalid &&
+            (foundLocation.touched || submittedAttempt)
+          "
+        >
+
+        @if (
+          foundLocation.invalid &&
+          (foundLocation.touched || submittedAttempt)
+        ) {
+          <small class="field-error">
+
+            @if (foundLocation.errors?.['required']) {
+              Found location is required.
+            }
+
+            @if (foundLocation.errors?.['minlength']) {
+              Found location must contain at least 2 characters.
+            }
+
+          </small>
+        }
+
+      </div>
+
+      <div class="field full">
+
+        <label for="storageLocation">
+          Storage Location (Optional)
+        </label>
+
+        <input
+          id="storageLocation"
+          type="text"
+          name="storage"
+          [(ngModel)]="form.storage"
+          maxlength="100"
+          placeholder="Where the item is kept, e.g., Security Office"
+        >
+
+      </div>
+
+      <div class="field full">
+
+        <label>
+          Upload Image (Optional)
+        </label>
+
+        <div
+          class="upload"
+          tabindex="0"
+          role="button"
+          (click)="imageInput.click()"
+          (keydown.enter)="imageInput.click()"
+          (keydown.space)="imageInput.click()"
+          (dragover)="onDragOver($event)"
+          (drop)="onImageDropped($event)"
+        >
+
+          <input
+            #imageInput
+            type="file"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+            hidden
+            (change)="onImageSelected($event)"
+          >
+
+          @if (!imagePreview) {
+
+            <div class="upload-content">
+
+              <div class="upload-icon">
+                ☁
+              </div>
+
+              <div>
+                <strong>
+                  Click to upload
+                </strong>
+
+                or drag and drop
+              </div>
+
+              <div class="upload-help">
+                PNG or JPG up to 5MB
+              </div>
+
+            </div>
+
+          } @else {
+
+            <div class="image-preview-box">
+
+              <img
+                class="image-preview"
+                [src]="imagePreview"
+                alt="Selected found item image"
+              >
+
+              <div class="selected-file-name">
+                {{ selectedImage?.name }}
+              </div>
+
+              <button
+                type="button"
+                class="remove-image-btn"
+                (click)="removeImage($event)"
+              >
+                Remove image
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+
+        @if (imageErrorMessage) {
+          <small class="field-error">
+            {{ imageErrorMessage }}
+          </small>
+        }
+
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+
+      <a
+        class="btn btn-light"
+        routerLink="/"
+      >
+        Cancel
+      </a>
+
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="
+          isSubmitting ||
+          form.description.trim().length < 50
+        "
+      >
+
+        @if (isSubmitting) {
+          Submitting...
+        } @else {
+          Submit Report
+        }
+
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+
+@if (showSuccessModal) {
+
+  <div
+    class="success-modal-overlay"
+    (click)="closeSuccessModal()"
+  >
+
+    <div
+      class="success-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="successModalTitle"
+      (click)="$event.stopPropagation()"
+    >
+
+      <button
+        type="button"
+        class="modal-close-button"
+        aria-label="Close success message"
+        (click)="closeSuccessModal()"
+      >
+        ×
+      </button>
+
+      <div class="success-icon">
+        ✓
+      </div>
+
+      <h2 id="successModalTitle">
+        Found Item Reported!
+      </h2>
+
+      <p>
+        Your found item report has been submitted successfully.
+        It is now visible to other CampusFind users.
+      </p>
+
+      <div class="success-modal-actions">
+
+        <button
+          type="button"
+          class="view-items-button"
+          (click)="viewFoundItems()"
+        >
+          View Found Items
+        </button>
+
+        <button
+          type="button"
+          class="report-another-button"
+          (click)="reportAnotherItem()"
+        >
+          Report Another Item
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

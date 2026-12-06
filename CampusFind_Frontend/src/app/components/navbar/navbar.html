@@ -1,0 +1,693 @@
+<header class="navbar">
+
+  <button
+    type="button"
+    class="mobile-menu-button"
+    aria-label="Open navigation menu"
+    [attr.aria-expanded]="mobileMenuOpen"
+    (click)="toggleMobileMenu($event)"
+  >
+    <i class="bi bi-list"></i>
+  </button>
+
+  <a
+    routerLink="/"
+    class="logo"
+    (click)="closeMobileMenu()"
+  >
+
+    <div class="logo-icon">
+      <i class="bi bi-search"></i>
+    </div>
+
+    <span class="logo-text">
+      <span class="campus-part">Campus</span>
+      <span class="find-part">Find</span>
+    </span>
+
+  </a>
+
+  <nav class="nav-links">
+
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{
+        exact: true
+      }"
+    >
+      Home
+    </a>
+
+    <a
+      routerLink="/lost-items"
+      routerLinkActive="active"
+    >
+      Lost Items
+    </a>
+
+    <a
+      routerLink="/found-items"
+      routerLinkActive="active"
+    >
+      Found Items
+    </a>
+
+    <a
+      routerLink="/report-lost"
+      routerLinkActive="active"
+    >
+      Report Lost
+    </a>
+
+    <a
+      routerLink="/report-found"
+      routerLinkActive="active"
+    >
+      Report Found
+    </a>
+
+  </nav>
+
+  <div class="nav-right">
+
+    @if (
+      authService.isLoggedIn()
+    ) {
+
+      <button
+        type="button"
+        class="notification-button"
+        aria-label="Open notifications"
+        title="Notifications"
+        (click)="openNotifications()"
+      >
+
+        <i
+          class="bi"
+          [class.bi-bell]="
+            unreadNotificationCount === 0
+          "
+          [class.bi-bell-fill]="
+            unreadNotificationCount > 0
+          "
+        ></i>
+
+        @if (
+          unreadNotificationCount > 0
+        ) {
+
+          <span
+            class="notification-badge"
+          >
+            {{ notificationBadgeText }}
+          </span>
+
+        }
+
+      </button>
+
+    }
+
+    <div
+      class="profile-menu"
+      (click)="$event.stopPropagation()"
+      (mouseenter)="dropdownOpen = true"
+      (mouseleave)="dropdownOpen = false"
+    >
+
+      <button
+        type="button"
+        class="profile-trigger"
+        aria-label="Account menu"
+        [attr.aria-expanded]="dropdownOpen"
+        (click)="toggleDropdown($event)"
+      >
+
+        @if (
+          authService.isLoggedIn()
+        ) {
+
+          <span
+            class="profile-avatar"
+            (click)="
+              openProfile();
+              $event.stopPropagation()
+            "
+          >
+
+            @if (profileImageUrl) {
+
+              <img
+                [src]="profileImageUrl"
+                [alt]="authService.getFullName()"
+                (error)="handleProfileImageError()"
+              >
+
+            } @else {
+
+              {{
+                authService.getInitials()
+              }}
+
+            }
+
+          </span>
+
+          <span
+            class="profile-name"
+            (click)="
+              openProfile();
+              $event.stopPropagation()
+            "
+          >
+            {{
+              authService.getFullName()
+            }}
+          </span>
+
+        } @else {
+
+          <span class="guest-profile-icon">
+            <i class="bi bi-person"></i>
+          </span>
+
+        }
+
+        <i
+          class="bi bi-chevron-down dropdown-arrow"
+          [class.rotated]="dropdownOpen"
+        ></i>
+
+      </button>
+
+      @if (dropdownOpen) {
+
+        <div class="profile-dropdown">
+
+          @if (
+            authService.isLoggedIn()
+          ) {
+
+            <div class="dropdown-user-info">
+
+              <span class="dropdown-avatar">
+
+                @if (profileImageUrl) {
+
+                  <img
+                    [src]="profileImageUrl"
+                    [alt]="authService.getFullName()"
+                    (error)="handleProfileImageError()"
+                  >
+
+                } @else {
+
+                  {{
+                    authService.getInitials()
+                  }}
+
+                }
+
+              </span>
+
+              <div>
+
+                <strong>
+                  {{
+                    authService
+                      .getFullName()
+                  }}
+                </strong>
+
+                <small>
+                  {{
+                    authService
+                      .getCurrentUser()
+                      ?.email
+                  }}
+                </small>
+
+              </div>
+
+            </div>
+
+            <div class="dropdown-divider"></div>
+
+            <a
+              routerLink="/profile"
+              (click)="closeDropdown()"
+            >
+              <i class="bi bi-person-circle"></i>
+              My Profile
+            </a>
+
+            <a
+              routerLink="/my-reports"
+              (click)="closeDropdown()"
+            >
+              <i class="bi bi-file-earmark-text"></i>
+              My Reports
+            </a>
+
+            <a
+              routerLink="/my-claims"
+              (click)="closeDropdown()"
+            >
+              <i class="bi bi-clipboard-check"></i>
+              My Claims
+            </a>
+
+            <a
+              routerLink="/notifications"
+              (click)="closeDropdown()"
+            >
+
+              <i class="bi bi-bell"></i>
+
+              <span class="dropdown-link-text">
+                Notifications
+              </span>
+
+              @if (
+                unreadNotificationCount > 0
+              ) {
+
+                <span class="dropdown-count">
+                  {{ notificationBadgeText }}
+                </span>
+
+              }
+
+            </a>
+
+            <a
+              routerLink="/settings"
+              (click)="closeDropdown()"
+            >
+              <i class="bi bi-gear"></i>
+              Settings
+            </a>
+
+            @if (
+              authService
+                .getCurrentUser()
+                ?.role === 'Admin'
+            ) {
+
+              <a
+                routerLink="/admin"
+                (click)="closeDropdown()"
+              >
+                <i class="bi bi-shield-check"></i>
+                Admin Dashboard
+              </a>
+
+            }
+
+            <div class="dropdown-divider"></div>
+
+            <button
+              type="button"
+              class="logout-option"
+              (click)="openLogoutConfirmation()"
+            >
+              <i class="bi bi-box-arrow-right"></i>
+              Logout
+            </button>
+
+          } @else {
+
+            <div class="guest-dropdown-heading">
+
+              <strong>
+                Welcome to CampusFind
+              </strong>
+
+              <small>
+                Login or create an account to continue.
+              </small>
+
+            </div>
+
+            <a
+              routerLink="/login"
+              class="dropdown-login"
+              (click)="closeDropdown()"
+            >
+              <i class="bi bi-box-arrow-in-right"></i>
+              Login
+            </a>
+
+            <a
+              routerLink="/register"
+              class="dropdown-register"
+              (click)="closeDropdown()"
+            >
+              <i class="bi bi-person-plus"></i>
+              Register
+            </a>
+
+          }
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</header>
+
+@if (mobileMenuOpen) {
+
+  <div
+    class="mobile-menu-overlay"
+    (click)="closeMobileMenu()"
+  ></div>
+
+  <aside
+    class="mobile-menu-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mobile navigation"
+    (click)="$event.stopPropagation()"
+  >
+
+    <div class="mobile-menu-header">
+
+      <a
+        routerLink="/"
+        class="mobile-menu-brand"
+        (click)="closeMobileMenu()"
+      >
+        <span class="mobile-menu-logo">
+          <i class="bi bi-search"></i>
+        </span>
+
+        <span>
+          <strong>CampusFind</strong>
+          <small>Campus Lost & Found</small>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="mobile-menu-close"
+        aria-label="Close navigation menu"
+        (click)="closeMobileMenu()"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+    @if (authService.isLoggedIn()) {
+
+      <div class="mobile-user-card">
+
+        <span class="mobile-user-avatar">
+
+          @if (profileImageUrl) {
+
+            <img
+              [src]="profileImageUrl"
+              [alt]="authService.getFullName()"
+              (error)="handleProfileImageError()"
+            >
+
+          } @else {
+
+            {{ authService.getInitials() }}
+
+          }
+
+        </span>
+
+        <div>
+          <strong>{{ authService.getFullName() }}</strong>
+          <small>{{ authService.getCurrentUser()?.email }}</small>
+        </div>
+
+      </div>
+
+    }
+
+    <nav class="mobile-navigation">
+
+      <span class="mobile-section-label">
+        Main navigation
+      </span>
+
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMobileMenu()"
+      >
+        <i class="bi bi-house-door"></i>
+        Home
+      </a>
+
+      <a
+        routerLink="/lost-items"
+        routerLinkActive="active"
+        (click)="closeMobileMenu()"
+      >
+        <i class="bi bi-search"></i>
+        Lost Items
+      </a>
+
+      <a
+        routerLink="/found-items"
+        routerLinkActive="active"
+        (click)="closeMobileMenu()"
+      >
+        <i class="bi bi-box-seam"></i>
+        Found Items
+      </a>
+
+      <a
+        routerLink="/report-lost"
+        routerLinkActive="active"
+        (click)="closeMobileMenu()"
+      >
+        <i class="bi bi-plus-circle"></i>
+        Report Lost Item
+      </a>
+
+      <a
+        routerLink="/report-found"
+        routerLinkActive="active"
+        (click)="closeMobileMenu()"
+      >
+        <i class="bi bi-plus-square"></i>
+        Report Found Item
+      </a>
+
+      @if (authService.isLoggedIn()) {
+
+        <span class="mobile-section-label account-label">
+          My account
+        </span>
+
+        <a
+          routerLink="/profile"
+          routerLinkActive="active"
+          (click)="closeMobileMenu()"
+        >
+          <i class="bi bi-person-circle"></i>
+          My Profile
+        </a>
+
+        <a
+          routerLink="/my-reports"
+          routerLinkActive="active"
+          (click)="closeMobileMenu()"
+        >
+          <i class="bi bi-file-earmark-text"></i>
+          My Reports
+        </a>
+
+        <a
+          routerLink="/my-claims"
+          routerLinkActive="active"
+          (click)="closeMobileMenu()"
+        >
+          <i class="bi bi-clipboard-check"></i>
+          My Claims
+        </a>
+
+        <a
+          routerLink="/notifications"
+          routerLinkActive="active"
+          (click)="closeMobileMenu()"
+        >
+          <i class="bi bi-bell"></i>
+
+          <span class="mobile-link-text">
+            Notifications
+          </span>
+
+          @if (unreadNotificationCount > 0) {
+            <span class="mobile-notification-count">
+              {{ notificationBadgeText }}
+            </span>
+          }
+        </a>
+
+        <a
+          routerLink="/settings"
+          routerLinkActive="active"
+          (click)="closeMobileMenu()"
+        >
+          <i class="bi bi-gear"></i>
+          Settings
+        </a>
+
+        @if (
+          authService.getCurrentUser()?.role === 'Admin'
+        ) {
+
+          <a
+            routerLink="/admin"
+            routerLinkActive="active"
+            (click)="closeMobileMenu()"
+          >
+            <i class="bi bi-shield-check"></i>
+            Admin Dashboard
+          </a>
+
+        }
+
+      }
+
+    </nav>
+
+    <div class="mobile-menu-footer">
+
+      @if (authService.isLoggedIn()) {
+
+        <button
+          type="button"
+          class="mobile-logout-button"
+          (click)="openLogoutFromMobileMenu()"
+        >
+          <i class="bi bi-box-arrow-right"></i>
+          Logout
+        </button>
+
+      } @else {
+
+        <a
+          routerLink="/login"
+          class="mobile-login-button"
+          (click)="closeMobileMenu()"
+        >
+          <i class="bi bi-box-arrow-in-right"></i>
+          Login
+        </a>
+
+        <a
+          routerLink="/register"
+          class="mobile-register-button"
+          (click)="closeMobileMenu()"
+        >
+          <i class="bi bi-person-plus"></i>
+          Create Account
+        </a>
+
+      }
+
+    </div>
+
+  </aside>
+
+}
+
+@if (showLogoutModal) {
+
+  <div
+    class="logout-modal-overlay"
+    (click)="cancelLogout()"
+  >
+
+    <div
+      class="logout-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="logout-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="logout-modal-icon">
+        <i class="bi bi-box-arrow-right"></i>
+      </div>
+
+      <h2 id="logout-title">
+        Confirm Logout
+      </h2>
+
+      <p>
+        Are you sure you want to log out of your CampusFind account?
+      </p>
+
+      <div class="logout-modal-actions">
+
+        <button
+          type="button"
+          class="cancel-logout-button"
+          (click)="cancelLogout()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="confirm-logout-button"
+          (click)="confirmLogout()"
+        >
+          <i class="bi bi-box-arrow-right"></i>
+          Logout
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+@if (showLogoutSuccess) {
+
+  <div class="logout-success-toast">
+
+    <span class="toast-success-icon">
+      <i class="bi bi-check-lg"></i>
+    </span>
+
+    <div>
+
+      <strong>
+        Logged out successfully
+      </strong>
+
+      <small>
+        You have safely logged out of CampusFind.
+      </small>
+
+    </div>
+
+    <button
+      type="button"
+      aria-label="Close message"
+      (click)="closeLogoutMessage()"
+    >
+      <i class="bi bi-x-lg"></i>
+    </button>
+
+  </div>
+
+}

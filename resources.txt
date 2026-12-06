@@ -1,0 +1,50 @@
+CAMPUSFIND - REQUIRED RESOURCES
+
+1. Programming Languages
+   - Java 25
+   - TypeScript 6.0.2
+   - HTML
+   - CSS
+
+2. Frontend Technologies
+   - Angular 22.0.8
+   - Node.js
+   - npm
+   - Bootstrap Icons 1.13.1
+   - RxJS 7.8.2
+
+3. Backend Technologies
+   - Spring Boot 4.1.0
+   - Spring Data JPA
+   - Maven Wrapper
+   - Lombok
+
+4. Database
+   - PostgreSQL 17
+
+5. Development Tools
+   - Visual Studio Code
+   - pgAdmin 4
+   - Postman (for API testing)
+
+6. Required Software
+   - Java Development Kit (JDK) 25
+   - Node.js and npm
+   - PostgreSQL 17
+   - Modern web browser
+
+7. Application URLs
+   - Frontend: http://localhost:4200
+   - Backend: http://localhost:8080
+
+8. Database Configuration
+   - Database name: campusfind_db
+   - Database backup: Database/CampusFind_Database.sql
+   - PostgreSQL username and password must be configured according to the local installation.
+   - Set the DB_USERNAME and DB_PASSWORD environment variables before starting the backend.
+
+9. Installation
+   - Frontend dependencies: npm install (using package.json and package-lock.json)
+   - Backend: Maven Wrapper is included in the backend folder.
+   - Start the backend using: .\mvnw.cmd spring-boot:run
+   - Start the frontend using: npm start

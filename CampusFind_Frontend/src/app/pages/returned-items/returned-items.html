@@ -1,0 +1,229 @@
+<div class="returned-page">
+
+  <div class="page-heading">
+
+    <div>
+
+      <span class="page-label">
+        Successful Returns
+      </span>
+
+      <h1 class="page-title">
+        Returned Items
+      </h1>
+
+      <div class="breadcrumb">
+        Home &nbsp;/&nbsp; Returned Items
+      </div>
+
+    </div>
+
+    <div class="returned-summary">
+
+      <i class="bi bi-check-circle"></i>
+
+      <div>
+
+        <strong>
+          {{ returnRecords.length }}
+        </strong>
+
+        <span>
+          Items returned
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="returned-intro">
+
+    <span class="intro-icon">
+      <i class="bi bi-heart"></i>
+    </span>
+
+    <div>
+
+      <strong>
+        Reunited with their owners
+      </strong>
+
+      <p>
+        These items have been successfully returned
+        through CampusFind.
+      </p>
+
+    </div>
+
+  </div>
+
+  <div class="filters">
+
+    <div class="search-wrapper">
+
+      <i class="bi bi-search"></i>
+
+      <input
+        type="text"
+        placeholder="Search returned items..."
+        [(ngModel)]="searchText"
+      >
+
+    </div>
+
+    <select [(ngModel)]="selectedSort">
+
+      <option value="newest">Sort: Newest First</option>
+      <option value="oldest">Sort: Oldest First</option>
+      <option value="az">Name: A–Z</option>
+      <option value="za">Name: Z–A</option>
+
+    </select>
+
+  </div>
+
+  @if (isLoading) {
+
+    <div class="message-box">
+      <span class="loading-spinner"></span>
+      Loading returned items...
+    </div>
+
+  } @else if (errorMessage) {
+
+    <div class="message-box error-message">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <p>{{ errorMessage }}</p>
+
+      <button type="button" (click)="loadReturnedItems()">
+        Try Again
+      </button>
+
+    </div>
+
+  } @else if (filteredReturnRecords.length > 0) {
+
+    <div class="returned-grid">
+
+      @for (record of filteredReturnRecords; track record.returnId) {
+
+        <article class="returned-card">
+
+          <div class="returned-image-wrapper">
+
+            @if (hasImage(record)) {
+
+              <img
+                class="returned-image"
+                [src]="getImageUrl(record)"
+                [alt]="getItemName(record)"
+                (error)="handleImageError($event)"
+              >
+
+              <div class="returned-placeholder placeholder-hidden">
+                <i class="bi bi-image"></i>
+              </div>
+
+            } @else {
+
+              <div class="returned-placeholder">
+                <i class="bi bi-image"></i>
+              </div>
+
+            }
+
+            <span class="returned-badge">
+              <i class="bi bi-check-lg"></i>
+              Returned
+            </span>
+
+          </div>
+
+          <div class="returned-content">
+
+            <div class="card-title-row">
+
+              <h2>{{ getItemName(record) }}</h2>
+
+              <span class="category-badge">
+                {{ getCategoryName(record) }}
+              </span>
+
+            </div>
+
+            <p class="location">
+              <i class="bi bi-geo-alt"></i>
+              {{ getFoundLocation(record) }}
+            </p>
+
+            <div class="return-information">
+
+              <div>
+                <small>Returned On</small>
+                <strong>{{ record.returnDate | date:'dd MMM yyyy' }}</strong>
+              </div>
+
+              <div>
+                <small>Received By</small>
+                <strong>{{ record.receiverName || 'Not provided' }}</strong>
+              </div>
+
+            </div>
+
+            @if (record.remarks) {
+
+              <div class="remarks">
+                <i class="bi bi-chat-left-text"></i>
+                <span>{{ record.remarks }}</span>
+              </div>
+
+            }
+
+            <div class="card-actions">
+
+              @if (getItemId(record)) {
+
+                <a
+                  class="view-button"
+                  [routerLink]="['/item','found',getItemId(record)]">
+                  View Item
+                  <i class="bi bi-arrow-right"></i>
+                </a>
+
+              }
+
+            </div>
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-state">
+
+      <span class="empty-icon">
+        <i class="bi bi-arrow-repeat"></i>
+      </span>
+
+      <h2>No returned items yet</h2>
+
+      <p>Successfully returned items will appear here.</p>
+
+      <a class="btn btn-primary" routerLink="/found-items">
+        Browse Found Items
+      </a>
+
+    </div>
+
+  }
+
+</div>

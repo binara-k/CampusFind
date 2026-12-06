@@ -1,0 +1,851 @@
+<div class="claims-page">
+
+  <div class="page-heading">
+
+    <div>
+
+      <span class="page-label">
+        My Account
+      </span>
+
+      <h1>
+        My Claims
+      </h1>
+
+      <div class="breadcrumb">
+        Home &nbsp;/&nbsp; My Claims
+      </div>
+
+    </div>
+
+    <a
+      class="browse-button"
+      routerLink="/found-items"
+    >
+      <i class="bi bi-search"></i>
+      Browse Found Items
+    </a>
+
+  </div>
+
+  @if (successMessage) {
+
+    <div class="notice success-notice">
+
+      <i class="bi bi-check-circle"></i>
+
+      <span>
+        {{ successMessage }}
+      </span>
+
+      <button
+        type="button"
+        (click)="successMessage = ''"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+  }
+
+  @if (errorMessage) {
+
+    <div class="notice error-notice">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+      <button
+        type="button"
+        (click)="errorMessage = ''"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+    </div>
+
+  }
+
+  <div class="claim-summary">
+
+    <button
+      type="button"
+      class="summary-card"
+      [class.active]="
+        selectedFilter === 'all'
+      "
+      (click)="setFilter('all')"
+    >
+
+      <span class="summary-icon all-icon">
+        <i class="bi bi-files"></i>
+      </span>
+
+      <div>
+        <strong>{{ claims.length }}</strong>
+        <span>All Claims</span>
+      </div>
+
+    </button>
+
+    <button
+      type="button"
+      class="summary-card"
+      [class.active]="
+        selectedFilter === 'pending'
+      "
+      (click)="setFilter('pending')"
+    >
+
+      <span class="summary-icon pending-icon">
+        <i class="bi bi-clock-history"></i>
+      </span>
+
+      <div>
+        <strong>{{ pendingCount }}</strong>
+        <span>Pending</span>
+      </div>
+
+    </button>
+
+    <button
+      type="button"
+      class="summary-card"
+      [class.active]="
+        selectedFilter === 'approved'
+      "
+      (click)="setFilter('approved')"
+    >
+
+      <span class="summary-icon approved-icon">
+        <i class="bi bi-check-circle"></i>
+      </span>
+
+      <div>
+        <strong>{{ approvedCount }}</strong>
+        <span>Approved</span>
+      </div>
+
+    </button>
+
+    <button
+      type="button"
+      class="summary-card"
+      [class.active]="
+        selectedFilter === 'awaiting'
+      "
+      (click)="setFilter('awaiting')"
+    >
+
+      <span class="summary-icon awaiting-icon">
+        <i class="bi bi-box-arrow-in-down"></i>
+      </span>
+
+      <div>
+        <strong>{{ awaitingCount }}</strong>
+        <span>Confirm Receipt</span>
+      </div>
+
+    </button>
+
+    <button
+      type="button"
+      class="summary-card"
+      [class.active]="
+        selectedFilter === 'returned'
+      "
+      (click)="setFilter('returned')"
+    >
+
+      <span class="summary-icon returned-icon">
+        <i class="bi bi-arrow-repeat"></i>
+      </span>
+
+      <div>
+        <strong>{{ returnedCount }}</strong>
+        <span>Returned</span>
+      </div>
+
+    </button>
+
+    <button
+      type="button"
+      class="summary-card"
+      [class.active]="
+        selectedFilter === 'rejected'
+      "
+      (click)="setFilter('rejected')"
+    >
+
+      <span class="summary-icon rejected-icon">
+        <i class="bi bi-x-circle"></i>
+      </span>
+
+      <div>
+        <strong>{{ rejectedCount }}</strong>
+        <span>Rejected</span>
+      </div>
+
+    </button>
+
+  </div>
+
+  @if (isLoading) {
+
+    <div class="claims-message">
+
+      <span class="loading-spinner"></span>
+
+      Loading your claims...
+
+    </div>
+
+  } @else if (
+    filteredClaims.length > 0
+  ) {
+
+    <div class="claims-list">
+
+      @for (
+        claim of filteredClaims;
+        track claim.claimId
+      ) {
+
+        <article class="claim-card">
+
+          <div class="claim-image-wrapper">
+
+            @if (
+              claim.foundItem.imageUrl
+            ) {
+
+              <img
+                [src]="
+                  getImageUrl(
+                    claim.foundItem.imageUrl
+                  )
+                "
+                [alt]="
+                  claim.foundItem.itemName
+                "
+                (error)="handleImageError($event)"
+              >
+
+              <div
+                class="
+                  claim-placeholder
+                  placeholder-hidden
+                "
+              >
+                <i class="bi bi-image"></i>
+              </div>
+
+            } @else {
+
+              <div class="claim-placeholder">
+                <i class="bi bi-image"></i>
+              </div>
+
+            }
+
+          </div>
+
+          <div class="claim-information">
+
+            <div class="claim-title-row">
+
+              <div>
+
+                <span class="claim-label">
+                  Found Item Claim
+                </span>
+
+                <h2>
+                  {{ claim.foundItem.itemName }}
+                </h2>
+
+              </div>
+
+              <span
+                class="status-badge"
+                [ngClass]="
+                  getStatusClass(
+                    claim.status
+                  )
+                "
+              >
+                {{
+                  getStatusLabel(
+                    claim.status
+                  )
+                }}
+              </span>
+
+            </div>
+
+            <div class="claim-details">
+
+              <span>
+                <i class="bi bi-geo-alt"></i>
+                {{
+                  claim.foundItem
+                    .foundLocation
+                }}
+              </span>
+
+              <span>
+                <i class="bi bi-calendar3"></i>
+                Claimed
+                {{
+                  claim.claimDate |
+                  date:'dd MMM yyyy'
+                }}
+              </span>
+
+            </div>
+
+            <div class="proof-box">
+
+              <small>
+                Your ownership proof
+              </small>
+
+              <p>
+                {{ claim.proofDescription }}
+              </p>
+
+            </div>
+
+            @if (
+              claim.status ===
+              'Approved'
+            ) {
+
+              <div class="workflow-notice approved-workflow">
+
+                <i class="bi bi-info-circle"></i>
+
+                <span>
+                  Your claim was approved. Open the handover details to view where the item is stored.
+                </span>
+
+              </div>
+
+            }
+
+            @if (
+              canConfirmReceipt(claim)
+            ) {
+
+              <div class="workflow-notice confirmation-workflow">
+
+                <i class="bi bi-box-seam"></i>
+
+                <span>
+                  The finder confirmed the handover. Confirm only after you have received the item.
+                </span>
+
+              </div>
+
+            }
+
+            @if (
+              claim.status ===
+              'Returned'
+            ) {
+
+              <div class="workflow-notice returned-workflow">
+
+                <i class="bi bi-check-circle"></i>
+
+                <span>
+                  Both users confirmed the handover. This return is complete.
+                </span>
+
+              </div>
+
+            }
+
+            <div class="claim-actions">
+
+              <a
+                class="action-button view-action"
+                [routerLink]="[
+                  '/item',
+                  'found',
+                  claim.foundItem
+                    .foundItemId
+                ]"
+              >
+                <i class="bi bi-eye"></i>
+                View Item
+              </a>
+
+              @if (
+                canViewHandoverDetails(
+                  claim
+                )
+              ) {
+
+                <button
+                  type="button"
+                  class="action-button details-action"
+                  (click)="
+                    openHandoverDetails(
+                      claim
+                    )
+                  "
+                >
+                  <i class="bi bi-geo-alt"></i>
+                  Handover Details
+                </button>
+
+              }
+
+              @if (
+                canConfirmReceipt(claim)
+              ) {
+
+                <button
+                  type="button"
+                  class="action-button confirm-action"
+                  (click)="
+                    openConfirmationModal(
+                      claim
+                    )
+                  "
+                >
+                  <i class="bi bi-check2-circle"></i>
+                  Confirm Receipt
+                </button>
+
+              }
+
+              @if (
+                canWithdraw(claim)
+              ) {
+
+                <button
+                  type="button"
+                  class="action-button delete-action"
+                  (click)="
+                    openDeleteModal(claim)
+                  "
+                >
+                  <i class="bi bi-trash3"></i>
+                  Withdraw Claim
+                </button>
+
+              }
+
+            </div>
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  } @else {
+
+    <div class="empty-state">
+
+      <span class="empty-icon">
+        <i class="bi bi-clipboard-check"></i>
+      </span>
+
+      <h2>
+        No claims found
+      </h2>
+
+      <p>
+
+        @if (
+          selectedFilter === 'all'
+        ) {
+          You have not submitted any claims yet.
+        } @else {
+          You do not have claims in this category.
+        }
+
+      </p>
+
+      <a
+        class="btn btn-primary"
+        routerLink="/found-items"
+      >
+        Browse Found Items
+      </a>
+
+    </div>
+
+  }
+
+</div>
+
+@if (
+  showDeleteModal
+  &&
+  claimToDelete
+) {
+
+  <div
+    class="modal-backdrop"
+    (click)="closeDeleteModal()"
+  >
+
+    <div
+      class="delete-modal"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+
+      <span class="modal-icon">
+        <i class="bi bi-question-circle"></i>
+      </span>
+
+      <h2>
+        Withdraw claim?
+      </h2>
+
+      <p>
+        Are you sure you want to withdraw your claim for
+        <strong>
+          “{{
+            claimToDelete
+              .foundItem
+              .itemName
+          }}”
+        </strong>?
+      </p>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          [disabled]="isDeleting"
+          (click)="closeDeleteModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="delete-button"
+          [disabled]="isDeleting"
+          (click)="confirmDelete()"
+        >
+
+          @if (isDeleting) {
+            Withdrawing...
+          } @else {
+            Withdraw Claim
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+@if (showHandoverModal) {
+
+  <div
+    class="modal-backdrop"
+    (click)="closeHandoverModal()"
+  >
+
+    <div
+      class="handover-modal"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="modal-heading">
+
+        <div>
+
+          <span class="modal-label">
+            Approved Claim
+          </span>
+
+          <h2>
+            Handover Details
+          </h2>
+
+        </div>
+
+        <button
+          type="button"
+          class="modal-close"
+          [disabled]="isLoadingDetails"
+          (click)="closeHandoverModal()"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+
+      </div>
+
+      @if (isLoadingDetails) {
+
+        <div class="modal-loading">
+
+          <span class="loading-spinner"></span>
+
+          Loading details...
+
+        </div>
+
+      } @else if (handoverDetails) {
+
+        <div class="handover-item-name">
+
+          <i class="bi bi-box-seam"></i>
+
+          <div>
+            <small>Item</small>
+            <strong>
+              {{ handoverDetails.itemName }}
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="handover-grid">
+
+          <div class="handover-detail location-detail">
+
+            <i class="bi bi-geo-alt"></i>
+
+            <div>
+              <small>Storage location</small>
+              <strong>
+                {{
+                  handoverDetails
+                    .storageLocation
+                  ||
+                  'Contact the finder'
+                }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="handover-detail">
+
+            <i class="bi bi-person"></i>
+
+            <div>
+              <small>Finder</small>
+              <strong>
+                {{
+                  handoverDetails
+                    .finderName
+                }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="handover-detail">
+
+            <i class="bi bi-envelope"></i>
+
+            <div>
+              <small>Finder email</small>
+              <strong>
+                {{
+                  handoverDetails
+                    .finderEmail
+                  ||
+                  'Not available'
+                }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="handover-detail">
+
+            <i class="bi bi-telephone"></i>
+
+            <div>
+              <small>Finder phone</small>
+              <strong>
+                {{
+                  handoverDetails
+                    .finderPhone
+                  ||
+                  'Not available'
+                }}
+              </strong>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="handover-progress">
+
+          <div
+            class="progress-step"
+            [class.completed]="
+              handoverDetails
+                .finderConfirmed
+            "
+          >
+
+            <span>
+              <i class="bi bi-check-lg"></i>
+            </span>
+
+            <div>
+              <strong>Finder confirmation</strong>
+              <small>
+                {{
+                  handoverDetails
+                    .finderConfirmed
+                    ? 'Handover confirmed'
+                    : 'Waiting for finder'
+                }}
+              </small>
+            </div>
+
+          </div>
+
+          <div
+            class="progress-step"
+            [class.completed]="
+              handoverDetails
+                .claimantConfirmed
+            "
+          >
+
+            <span>
+              <i class="bi bi-check-lg"></i>
+            </span>
+
+            <div>
+              <strong>Your confirmation</strong>
+              <small>
+                {{
+                  handoverDetails
+                    .claimantConfirmed
+                    ? 'Receipt confirmed'
+                    : 'Not confirmed yet'
+                }}
+              </small>
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+}
+
+@if (
+  showConfirmationModal
+  &&
+  claimToConfirm
+) {
+
+  <div
+    class="modal-backdrop"
+    (click)="closeConfirmationModal()"
+  >
+
+    <div
+      class="confirmation-modal"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+
+      <span class="confirmation-icon">
+        <i class="bi bi-box2-heart"></i>
+      </span>
+
+      <h2>
+        Confirm item receipt
+      </h2>
+
+      <p>
+        Confirm that you have physically received
+        <strong>
+          “{{
+            claimToConfirm
+              .foundItem
+              .itemName
+          }}”
+        </strong>
+        from the finder.
+      </p>
+
+      <div class="confirmation-warning">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+        <span>
+          Do not confirm before receiving the item. This action completes the return record.
+        </span>
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          [disabled]="
+            isConfirmingReceipt
+          "
+          (click)="
+            closeConfirmationModal()
+          "
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="confirm-button"
+          [disabled]="
+            isConfirmingReceipt
+          "
+          (click)="confirmReceipt()"
+        >
+
+          @if (isConfirmingReceipt) {
+            Confirming...
+          } @else {
+            Yes, I Received It
+          }
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

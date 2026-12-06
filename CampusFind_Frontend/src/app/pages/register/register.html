@@ -1,0 +1,593 @@
+
+<section class="auth-page">
+
+  <div class="auth-left">
+
+    <a routerLink="/" class="brand">
+      <span class="brand-icon">
+        <i class="bi bi-search"></i>
+      </span>
+      <span class="brand-name">CampusFind</span>
+    </a>
+
+    <div class="welcome-content">
+
+      <span class="welcome-label">
+        Campus Lost & Found
+      </span>
+
+      <h1>
+        Join CampusFind.<br>
+        <span>Help your campus community.</span>
+      </h1>
+
+      <p>
+        Create an account to report lost items, submit found
+        belongings, make claims and receive important notifications.
+      </p>
+
+      <div class="feature-list">
+
+        <div class="feature">
+          <span class="feature-icon">
+            <i class="bi bi-search"></i>
+          </span>
+          <div>
+            <strong>Report lost items</strong>
+            <small>
+              Share details about belongings you have lost.
+            </small>
+          </div>
+        </div>
+
+        <div class="feature">
+          <span class="feature-icon">
+            <i class="bi bi-box-seam"></i>
+          </span>
+          <div>
+            <strong>Submit found items</strong>
+            <small>
+              Help return belongings to their correct owners.
+            </small>
+          </div>
+        </div>
+
+        <div class="feature">
+          <span class="feature-icon">
+            <i class="bi bi-shield-check"></i>
+          </span>
+          <div>
+            <strong>Make secure claims</strong>
+            <small>
+              Provide proof and track your claim status.
+            </small>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <p class="auth-copyright">
+      © 2026 CampusFind. All rights reserved.
+    </p>
+
+  </div>
+
+  <div class="auth-right">
+
+    <div class="auth-card">
+
+      <div class="mobile-brand">
+        <span class="brand-icon">
+          <i class="bi bi-search"></i>
+        </span>
+        <span class="brand-name">CampusFind</span>
+      </div>
+
+      <div class="form-heading">
+        <h2>Create your account</h2>
+        <p>
+          Enter your details to register with CampusFind.
+        </p>
+      </div>
+
+      @if (errorMessage) {
+        <div class="error-alert">
+          <i class="bi bi-exclamation-circle"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <form
+        [formGroup]="registerForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+      >
+
+        <div class="name-row">
+
+          <div class="form-group">
+
+            <label for="firstName">
+              First name
+            </label>
+
+            <div
+              class="input-wrapper"
+              [class.input-error]="
+                firstName?.invalid &&
+                (firstName?.touched || submitted)
+              "
+            >
+              <i class="bi bi-person"></i>
+
+              <input
+                id="firstName"
+                type="text"
+                formControlName="firstName"
+                placeholder="First name"
+                autocomplete="given-name"
+              >
+            </div>
+
+            @if (
+              firstName?.hasError('required') &&
+              (firstName?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                First name is required.
+              </small>
+            }
+
+            @if (
+              firstName?.hasError('minlength') &&
+              (firstName?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                Enter at least 2 characters.
+              </small>
+            }
+
+            @if (
+              firstName?.hasError('maxlength') &&
+              (firstName?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                First name cannot exceed 50 characters.
+              </small>
+            }
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="lastName">
+              Last name
+            </label>
+
+            <div
+              class="input-wrapper"
+              [class.input-error]="
+                lastName?.invalid &&
+                (lastName?.touched || submitted)
+              "
+            >
+              <i class="bi bi-person"></i>
+
+              <input
+                id="lastName"
+                type="text"
+                formControlName="lastName"
+                placeholder="Last name"
+                autocomplete="family-name"
+              >
+            </div>
+
+            @if (
+              lastName?.hasError('required') &&
+              (lastName?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                Last name is required.
+              </small>
+            }
+
+            @if (
+              lastName?.hasError('minlength') &&
+              (lastName?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                Enter at least 2 characters.
+              </small>
+            }
+
+            @if (
+              lastName?.hasError('maxlength') &&
+              (lastName?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                Last name cannot exceed 50 characters.
+              </small>
+            }
+
+          </div>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="email">
+            Email address
+          </label>
+
+          <div
+            class="input-wrapper"
+            [class.input-error]="
+              email?.invalid &&
+              (email?.touched || submitted)
+            "
+          >
+            <i class="bi bi-envelope"></i>
+
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Enter your email address"
+              autocomplete="email"
+            >
+          </div>
+
+          @if (
+            email?.hasError('required') &&
+            (email?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Email address is required.
+            </small>
+          }
+
+          @if (
+            email?.hasError('email') &&
+            (email?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Enter a valid email address.
+            </small>
+          }
+
+          @if (
+            email?.hasError('maxlength') &&
+            (email?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Email address cannot exceed 100 characters.
+            </small>
+          }
+
+        </div>
+
+        <div class="two-column-row">
+
+          <div class="form-group">
+
+            <label for="phoneNumber">
+              Phone number
+            </label>
+
+            <div
+              class="input-wrapper"
+              [class.input-error]="
+                phoneNumber?.invalid &&
+                (phoneNumber?.touched || submitted)
+              "
+            >
+              <i class="bi bi-telephone"></i>
+
+              <input
+                id="phoneNumber"
+                type="tel"
+                formControlName="phoneNumber"
+                placeholder="07XXXXXXXX"
+                autocomplete="tel"
+              >
+            </div>
+
+            @if (
+              phoneNumber?.hasError('required') &&
+              (phoneNumber?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                Phone number is required.
+              </small>
+            }
+
+            @if (
+              phoneNumber?.hasError('pattern') &&
+              (phoneNumber?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                Enter a valid phone number.
+              </small>
+            }
+
+          </div>
+
+          <div class="form-group">
+
+            <label id="roleLabel">
+              Account type
+            </label>
+
+            <div class="custom-dropdown">
+
+              <button
+                type="button"
+                class="dropdown-selected"
+                [class.open]="showRoleDropdown"
+                [class.input-error]="
+                  role?.invalid &&
+                  (role?.touched || submitted)
+                "
+                [attr.aria-expanded]="showRoleDropdown"
+                aria-labelledby="roleLabel"
+                (click)="toggleRoleDropdown()"
+              >
+                <i class="bi bi-person-badge role-icon"></i>
+
+                <span class="selected-role">
+                  {{ selectedRole }}
+                </span>
+
+                <i class="bi bi-chevron-down dropdown-chevron"></i>
+              </button>
+
+              @if (showRoleDropdown) {
+                <div class="role-dropdown-menu">
+
+                  <button
+                    type="button"
+                    class="role-dropdown-item"
+                    [class.active]="selectedRole === 'Student'"
+                    (click)="selectRole('Student')"
+                  >
+                    Student
+                  </button>
+
+                  <button
+                    type="button"
+                    class="role-dropdown-item"
+                    [class.active]="selectedRole === 'Staff'"
+                    (click)="selectRole('Staff')"
+                  >
+                    Staff
+                  </button>
+
+                </div>
+              }
+
+            </div>
+
+            @if (
+              role?.hasError('required') &&
+              (role?.touched || submitted)
+            ) {
+              <small class="validation-message">
+                Please select an account type.
+              </small>
+            }
+
+          </div>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="password">
+            Password
+          </label>
+
+          <div
+            class="input-wrapper"
+            [class.input-error]="
+              password?.invalid &&
+              (password?.touched || submitted)
+            "
+          >
+            <i class="bi bi-lock"></i>
+
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+            >
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePassword()"
+              [attr.aria-label]="
+                showPassword
+                  ? 'Hide password'
+                  : 'Show password'
+              "
+            >
+              <i
+                class="bi"
+                [class.bi-eye]="!showPassword"
+                [class.bi-eye-slash]="showPassword"
+              ></i>
+            </button>
+
+          </div>
+
+          @if (
+            password?.hasError('required') &&
+            (password?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Password is required.
+            </small>
+          }
+
+          @if (
+            password?.hasError('minlength') &&
+            (password?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Password must contain at least 8 characters.
+            </small>
+          }
+
+          @if (
+            password?.hasError('maxlength') &&
+            (password?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Password cannot exceed 64 characters.
+            </small>
+          }
+
+          @if (
+            password?.hasError('pattern') &&
+            (password?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Include uppercase, lowercase, number and special character.
+            </small>
+          }
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="confirmPassword">
+            Confirm password
+          </label>
+
+          <div
+            class="input-wrapper"
+            [class.input-error]="
+              (
+                confirmPassword?.invalid ||
+                registerForm.hasError('passwordMismatch')
+              ) &&
+              (confirmPassword?.touched || submitted)
+            "
+          >
+            <i class="bi bi-lock-fill"></i>
+
+            <input
+              id="confirmPassword"
+              [type]="
+                showConfirmPassword
+                  ? 'text'
+                  : 'password'
+              "
+              formControlName="confirmPassword"
+              placeholder="Enter the password again"
+              autocomplete="new-password"
+            >
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="toggleConfirmPassword()"
+              [attr.aria-label]="
+                showConfirmPassword
+                  ? 'Hide password'
+                  : 'Show password'
+              "
+            >
+              <i
+                class="bi"
+                [class.bi-eye]="!showConfirmPassword"
+                [class.bi-eye-slash]="showConfirmPassword"
+              ></i>
+            </button>
+
+          </div>
+
+          @if (
+            confirmPassword?.hasError('required') &&
+            (confirmPassword?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Confirm your password.
+            </small>
+          }
+
+          @if (
+            registerForm.hasError('passwordMismatch') &&
+            (confirmPassword?.touched || submitted)
+          ) {
+            <small class="validation-message">
+              Passwords do not match.
+            </small>
+          }
+
+        </div>
+
+        <label class="terms-option">
+
+          <input
+            type="checkbox"
+            formControlName="acceptTerms"
+          >
+
+          <span>
+            I agree to the CampusFind terms and privacy policy.
+          </span>
+
+        </label>
+
+        @if (
+          acceptTerms?.hasError('required') &&
+          (acceptTerms?.touched || submitted)
+        ) {
+          <small class="validation-message terms-error">
+            You must agree before registering.
+          </small>
+        }
+
+        <button
+          type="submit"
+          class="register-button"
+          [disabled]="isLoading"
+        >
+
+          @if (isLoading) {
+            <span class="spinner"></span>
+            Creating account...
+          } @else {
+            Create account
+            <i class="bi bi-arrow-right"></i>
+          }
+
+        </button>
+
+      </form>
+
+      <div class="divider">
+        <span>Already have an account?</span>
+      </div>
+
+      <a
+        routerLink="/login"
+        class="login-button"
+      >
+        Sign in to CampusFind
+      </a>
+
+      <p class="security-text">
+        <i class="bi bi-shield-lock"></i>
+        Your account information is kept secure.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>

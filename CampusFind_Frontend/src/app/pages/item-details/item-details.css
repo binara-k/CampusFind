@@ -1,0 +1,385 @@
+.details-page {
+  width: min(1060px, 94%);
+  margin: 28px auto 45px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 16px;
+}
+
+.top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 5px 0;
+
+  color: #20372a;
+  font-family: inherit;
+  font-size: 13px;
+
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+}
+
+.top-link:hover {
+  color: #138a36;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(0, 1fr);
+
+  gap: 34px;
+
+  padding: 24px;
+}
+
+/* Image */
+
+.main-image-container {
+  position: relative;
+
+  width: 100%;
+  height: 390px;
+
+  overflow: hidden;
+
+  background: #eef1ef;
+  border-radius: 12px;
+}
+
+.main-image {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+.main-image-placeholder {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  color: #99a69e;
+  background: #eef1ef;
+}
+
+.main-image-placeholder i {
+  font-size: 48px;
+}
+
+.main-image-placeholder span {
+  font-size: 13px;
+}
+
+.type-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+
+  padding: 6px 13px;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  border-radius: 999px;
+}
+
+.lost-badge {
+  color: #cf3030;
+  background: #fff0f0;
+}
+
+.found-badge {
+  color: #137c37;
+  background: #e8f7ec;
+}
+
+/* Content */
+
+.content {
+  min-width: 0;
+  padding: 5px 4px;
+}
+
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+
+  margin-bottom: 20px;
+}
+
+.content h1 {
+  margin: 0;
+
+  color: #12281a;
+
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+
+  overflow-wrap: anywhere;
+}
+
+.status-badge {
+  flex-shrink: 0;
+
+  padding: 6px 12px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  border-radius: 999px;
+}
+
+.status-lost {
+  color: #d23b3b;
+  background: #ffeaea;
+}
+
+.status-available {
+  color: #147e3a;
+  background: #e9f7ed;
+}
+
+.status-matched,
+.status-claimed {
+  color: #9a630e;
+  background: #fff4d8;
+}
+
+.status-returned {
+  color: #176ea0;
+  background: #e7f3fb;
+}
+
+.summary-line {
+  margin: 9px 0;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #5c6a61;
+
+  font-size: 14px;
+}
+
+.summary-line i {
+  color: #138a36;
+}
+
+.description-section {
+  margin-top: 29px;
+}
+
+.description-section h2 {
+  margin: 0 0 10px;
+
+  color: #17291e;
+
+  font-size: 18px;
+}
+
+.description-section p {
+  margin: 0;
+
+  color: #536158;
+
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 14px;
+
+  margin: 28px 0 0;
+
+  font-size: 13px;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  min-width: 0;
+  margin: 0;
+
+  color: #23372a;
+
+  overflow-wrap: anywhere;
+}
+
+/* Bottom action */
+
+.claim {
+  margin-top: 18px;
+  padding: 17px 20px;
+
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 12px;
+
+  background: #edf8f0;
+  border-color: #cae7d1;
+}
+
+.claim-icon {
+  color: #138a36;
+
+  font-size: 20px;
+}
+
+.claim strong,
+.claim small {
+  display: block;
+}
+
+.claim strong {
+  color: #183523;
+
+  font-size: 15px;
+}
+
+.claim small {
+  margin-top: 4px;
+
+  color: var(--muted);
+
+  font-size: 12px;
+}
+
+.claim .btn {
+  min-width: 145px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  text-decoration: none;
+}
+
+/* Loading and error */
+
+.details-message {
+  min-height: 250px;
+  padding: 35px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  color: var(--muted);
+  text-align: center;
+
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.details-message p {
+  margin: 0;
+}
+
+.error-message {
+  color: #b73838;
+  background: #fff7f7;
+  border-color: #ffd0d0;
+}
+
+.error-message i {
+  font-size: 30px;
+}
+
+@media (max-width: 760px) {
+
+  .details-grid {
+    grid-template-columns: 1fr;
+
+    padding: 18px;
+  }
+
+  .main-image-container {
+    height: 320px;
+  }
+
+  .claim {
+    grid-template-columns: 30px 1fr;
+  }
+
+  .claim .btn {
+    grid-column: 1 / -1;
+
+    width: 100%;
+  }
+}
+
+.item-action-message {
+  min-height: 44px;
+  padding: 10px 15px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  border-radius: 8px;
+}
+
+.returned-message {
+  color: #147735;
+  background: #eaf7ee;
+  border: 1px solid #cce7d3;
+}
+
+.claimed-message {
+  color: #9a630e;
+  background: #fff5dc;
+  border: 1px solid #f1deb1;
+}
+
+@media (max-width: 480px) {
+
+  .main-image-container {
+    height: 260px;
+  }
+
+  .title-row {
+    flex-direction: column;
+  }
+
+  .content h1 {
+    font-size: 25px;
+  }
+
+  dl {
+    grid-template-columns: 95px 1fr;
+  }
+}

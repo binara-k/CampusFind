@@ -1,0 +1,446 @@
+<div class="statistics-page">
+
+  <div class="page-heading">
+
+    <div>
+
+      <span class="page-label">
+        CampusFind Overview
+      </span>
+
+      <h1>
+        System Analytics
+      </h1>
+
+      <div class="breadcrumb">
+        Home &nbsp;/&nbsp; Analytics
+      </div>
+
+    </div>
+
+    <a
+      class="back-home"
+      routerLink="/"
+    >
+      <i class="bi bi-arrow-left"></i>
+      Back to Home
+    </a>
+
+  </div>
+
+  @if (isLoading) {
+
+    <div class="statistics-message">
+
+      <span class="loading-spinner"></span>
+
+      Loading system analytics...
+
+    </div>
+
+  } @else if (errorMessage) {
+
+    <div class="statistics-message error-message">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <p>
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="button"
+        (click)="loadStatistics()"
+      >
+        Try Again
+      </button>
+
+    </div>
+
+  } @else {
+
+    <div class="summary-grid">
+
+      <a
+        class="summary-card"
+        routerLink="/lost-items"
+      >
+
+        <span class="summary-icon lost-icon">
+          <i class="bi bi-exclamation-circle"></i>
+        </span>
+
+        <div>
+
+          <strong>
+            {{ lostItemCount }}
+          </strong>
+
+          <span>
+            Lost Reports
+          </span>
+
+        </div>
+
+      </a>
+
+      <a
+        class="summary-card"
+        routerLink="/found-items"
+      >
+
+        <span class="summary-icon found-icon">
+          <i class="bi bi-box-seam"></i>
+        </span>
+
+        <div>
+
+          <strong>
+            {{ foundItemCount }}
+          </strong>
+
+          <span>
+            Found Reports
+          </span>
+
+        </div>
+
+      </a>
+
+      <a
+        class="summary-card"
+        routerLink="/returned-items"
+      >
+
+        <span class="summary-icon returned-icon">
+          <i class="bi bi-arrow-repeat"></i>
+        </span>
+
+        <div>
+
+          <strong>
+            {{ returnedItemCount }}
+          </strong>
+
+          <span>
+            Items Returned
+          </span>
+
+        </div>
+
+      </a>
+
+      <div class="summary-card">
+
+        <span class="summary-icon rate-icon">
+          <i class="bi bi-graph-up-arrow"></i>
+        </span>
+
+        <div>
+
+          <strong>
+            {{ successRate }}%
+          </strong>
+
+          <span>
+            Success Rate
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="analytics-layout">
+
+      <section class="analytics-card chart-card">
+
+        <div class="card-heading">
+
+          <div>
+
+            <span>
+              Report Comparison
+            </span>
+
+            <h2>
+              Lost, Found and Returned Items
+            </h2>
+
+          </div>
+
+          <span class="total-reports">
+            {{ totalReportCount }} total reports
+          </span>
+
+        </div>
+
+        <div class="chart-area">
+
+          <div class="chart-grid-lines">
+
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+
+          </div>
+
+          <div class="bars">
+
+            <div class="bar-column">
+
+              <strong>
+                {{ lostItemCount }}
+              </strong>
+
+              <div class="bar-track">
+
+                <div
+                  class="bar lost-bar"
+                  [style.height.%]="lostBarHeight"
+                ></div>
+
+              </div>
+
+              <span>
+                Lost
+              </span>
+
+            </div>
+
+            <div class="bar-column">
+
+              <strong>
+                {{ foundItemCount }}
+              </strong>
+
+              <div class="bar-track">
+
+                <div
+                  class="bar found-bar"
+                  [style.height.%]="foundBarHeight"
+                ></div>
+
+              </div>
+
+              <span>
+                Found
+              </span>
+
+            </div>
+
+            <div class="bar-column">
+
+              <strong>
+                {{ returnedItemCount }}
+              </strong>
+
+              <div class="bar-track">
+
+                <div
+                  class="bar returned-bar"
+                  [style.height.%]="returnedBarHeight"
+                ></div>
+
+              </div>
+
+              <span>
+                Returned
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="chart-legend">
+
+          <span>
+            <i class="legend-dot lost-dot"></i>
+            Lost Reports
+          </span>
+
+          <span>
+            <i class="legend-dot found-dot"></i>
+            Found Reports
+          </span>
+
+          <span>
+            <i class="legend-dot returned-dot"></i>
+            Returned Items
+          </span>
+
+        </div>
+
+      </section>
+
+      <section class="analytics-card success-card">
+
+        <div class="card-heading">
+
+          <div>
+
+            <span>
+              Return Performance
+            </span>
+
+            <h2>
+              Success Rate
+            </h2>
+
+          </div>
+
+        </div>
+
+        <div class="success-circle">
+
+          <div
+            class="success-progress"
+            [style.--success-rate]="successRate"
+          >
+
+            <div class="success-inner">
+
+              <strong>
+                {{ successRate }}%
+              </strong>
+
+              <span>
+                Successful
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <p class="success-description">
+          {{ returnedItemCount }} of
+          {{ totalReportCount }} reported items
+          have been successfully returned.
+        </p>
+
+        <a
+          routerLink="/returned-items"
+          class="view-returned-link"
+        >
+          View returned items
+          <i class="bi bi-arrow-right"></i>
+        </a>
+
+      </section>
+
+    </div>
+
+    <section class="analytics-card status-card">
+
+      <div class="card-heading">
+
+        <div>
+
+          <span>
+            Current Activity
+          </span>
+
+          <h2>
+            Item Status Breakdown
+          </h2>
+
+        </div>
+
+      </div>
+
+      <div class="status-grid">
+
+        <div class="status-item">
+
+          <span class="status-icon status-lost">
+            <i class="bi bi-search"></i>
+          </span>
+
+          <div>
+
+            <strong>
+              {{ lostStatusCount }}
+            </strong>
+
+            <span>
+              Still Lost
+            </span>
+
+          </div>
+
+        </div>
+
+        <div class="status-item">
+
+          <span class="status-icon status-matched">
+            <i class="bi bi-link-45deg"></i>
+          </span>
+
+          <div>
+
+            <strong>
+              {{ matchedLostCount }}
+            </strong>
+
+            <span>
+              Matched
+            </span>
+
+          </div>
+
+        </div>
+
+        <div class="status-item">
+
+          <span class="status-icon status-available">
+            <i class="bi bi-box-seam"></i>
+          </span>
+
+          <div>
+
+            <strong>
+              {{ availableFoundCount }}
+            </strong>
+
+            <span>
+              Available
+            </span>
+
+          </div>
+
+        </div>
+
+        <div class="status-item">
+
+          <span class="status-icon status-claimed">
+            <i class="bi bi-clipboard-check"></i>
+          </span>
+
+          <div>
+
+            <strong>
+              {{ claimedFoundCount }}
+            </strong>
+
+            <span>
+              Claimed
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  }
+
+</div>

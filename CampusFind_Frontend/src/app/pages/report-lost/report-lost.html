@@ -1,0 +1,529 @@
+<div class="form-page">
+
+  <div class="back-title">
+
+    <a
+      class="back"
+      routerLink="/"
+      aria-label="Go back to home"
+    >
+      ←
+    </a>
+
+    <div>
+
+      <h1 class="page-title">
+        Report Lost Item
+      </h1>
+
+      <div class="breadcrumb">
+        Home &nbsp;/&nbsp; Report Lost Item
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="notice red information-notice">
+    ⓘ &nbsp; Please provide as much detail as possible.
+    The description must contain at least 50 characters.
+  </div>
+
+  @if (errorMessage) {
+
+    <div class="notice red">
+      {{ errorMessage }}
+    </div>
+
+  }
+
+  <form
+    #reportForm="ngForm"
+    class="card form-card"
+    novalidate
+    (ngSubmit)="submit(reportForm)"
+  >
+
+    <div class="form-grid">
+
+      <div class="field">
+
+        <label for="itemName">
+          Item Name *
+        </label>
+
+        <input
+          #itemName="ngModel"
+          id="itemName"
+          type="text"
+          name="name"
+          [(ngModel)]="form.name"
+          placeholder="e.g., Blue Water Bottle"
+          required
+          minlength="2"
+          maxlength="100"
+          [class.input-invalid]="
+            itemName.invalid &&
+            (itemName.touched || submittedAttempt)
+          "
+        >
+
+        @if (
+          itemName.invalid &&
+          (itemName.touched || submittedAttempt)
+        ) {
+
+          <small class="field-error">
+
+            @if (itemName.errors?.['required']) {
+              Item name is required.
+            }
+
+            @if (itemName.errors?.['minlength']) {
+              Item name must contain at least 2 characters.
+            }
+
+          </small>
+
+        }
+
+      </div>
+
+      <div class="field">
+
+        <label for="category">
+          Category *
+        </label>
+
+        <select
+          #category="ngModel"
+          id="category"
+          name="categoryId"
+          [(ngModel)]="form.categoryId"
+          required
+          [disabled]="isLoadingCategories"
+          [class.input-invalid]="
+            category.invalid &&
+            (category.touched || submittedAttempt)
+          "
+        >
+
+          <option
+            value=""
+            disabled
+          >
+
+            @if (isLoadingCategories) {
+              Loading categories...
+            } @else {
+              Select Category
+            }
+
+          </option>
+
+          @for (
+            categoryItem of categories;
+            track categoryItem.categoryId
+          ) {
+
+            <option
+              [value]="categoryItem.categoryId"
+            >
+              {{ categoryItem.categoryName }}
+            </option>
+
+          }
+
+        </select>
+
+        @if (
+          category.invalid &&
+          (category.touched || submittedAttempt)
+        ) {
+
+          <small class="field-error">
+            Please select a category.
+          </small>
+
+        }
+
+        @if (categoryErrorMessage) {
+
+          <small class="field-error">
+            {{ categoryErrorMessage }}
+          </small>
+
+        }
+
+      </div>
+
+      <div class="field full">
+
+        <label for="description">
+          Description *
+        </label>
+
+        <textarea
+          #description="ngModel"
+          id="description"
+          name="description"
+          [(ngModel)]="form.description"
+          rows="5"
+          required
+          minlength="50"
+          maxlength="500"
+          placeholder="Describe the item in detail, including its colour, brand, special marks, contents, and any other identifying features..."
+          [class.input-invalid]="
+            (
+              description.invalid ||
+              !descriptionIsLongEnough
+            ) &&
+            (
+              description.touched ||
+              submittedAttempt
+            )
+          "
+        ></textarea>
+
+        <div class="description-feedback">
+
+          <span
+            class="counter"
+            [class.counter-valid]="
+              descriptionIsLongEnough
+            "
+            [class.counter-invalid]="
+              !descriptionIsLongEnough &&
+              form.description.length > 0
+            "
+          >
+            {{ descriptionLength }}/500 characters
+          </span>
+
+          @if (
+            form.description.length === 0
+          ) {
+
+            <span class="description-hint">
+              Minimum 50 characters required.
+            </span>
+
+          } @else if (
+            !descriptionIsLongEnough
+          ) {
+
+            <span class="description-hint description-hint-warning">
+              Add {{ descriptionRemaining }} more characters.
+            </span>
+
+          } @else {
+
+            <span class="description-hint description-hint-valid">
+              ✓ Description is detailed enough.
+            </span>
+
+          }
+
+        </div>
+
+        @if (
+          (
+            description.invalid ||
+            !descriptionIsLongEnough
+          ) &&
+          (
+            description.touched ||
+            submittedAttempt
+          )
+        ) {
+
+          <small class="field-error">
+
+            @if (description.errors?.['required']) {
+              Description is required.
+            } @else if (
+              description.errors?.['minlength'] ||
+              !descriptionIsLongEnough
+            ) {
+              Description must contain at least 50 characters.
+            }
+
+          </small>
+
+        }
+
+      </div>
+
+      <div class="field">
+
+        <label for="lostDate">
+          Lost Date *
+        </label>
+
+        <input
+          #lostDate="ngModel"
+          id="lostDate"
+          type="date"
+          name="date"
+          [(ngModel)]="form.date"
+          required
+          [class.input-invalid]="
+            lostDate.invalid &&
+            (lostDate.touched || submittedAttempt)
+          "
+        >
+
+        @if (
+          lostDate.invalid &&
+          (lostDate.touched || submittedAttempt)
+        ) {
+
+          <small class="field-error">
+            Please select the lost date.
+          </small>
+
+        }
+
+      </div>
+
+      <div class="field">
+
+        <label for="lostTime">
+          Lost Time
+        </label>
+
+        <input
+          id="lostTime"
+          type="time"
+          name="time"
+          [(ngModel)]="form.time"
+        >
+
+      </div>
+
+      <div class="field full">
+
+        <label for="lostLocation">
+          Lost Location *
+        </label>
+
+        <input
+          #lostLocation="ngModel"
+          id="lostLocation"
+          type="text"
+          name="location"
+          [(ngModel)]="form.location"
+          placeholder="e.g., Library, Near Canteen"
+          required
+          minlength="2"
+          maxlength="100"
+          [class.input-invalid]="
+            lostLocation.invalid &&
+            (lostLocation.touched || submittedAttempt)
+          "
+        >
+
+        @if (
+          lostLocation.invalid &&
+          (lostLocation.touched || submittedAttempt)
+        ) {
+
+          <small class="field-error">
+
+            @if (lostLocation.errors?.['required']) {
+              Lost location is required.
+            }
+
+            @if (lostLocation.errors?.['minlength']) {
+              Lost location must contain at least 2 characters.
+            }
+
+          </small>
+
+        }
+
+      </div>
+
+      <div class="field full">
+
+        <label>
+          Upload Image (Optional)
+        </label>
+
+        <div
+          class="upload"
+          tabindex="0"
+          role="button"
+          (click)="imageInput.click()"
+          (keydown.enter)="imageInput.click()"
+          (keydown.space)="imageInput.click()"
+          (dragover)="onDragOver($event)"
+          (drop)="onImageDropped($event)"
+        >
+
+          <input
+            #imageInput
+            type="file"
+            accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+            hidden
+            (change)="onImageSelected($event)"
+          >
+
+          @if (!imagePreview) {
+
+            <div class="upload-content">
+
+              <div class="upload-icon">
+                ☁
+              </div>
+
+              <div>
+
+                <strong>
+                  Click to upload
+                </strong>
+
+                or drag and drop
+
+              </div>
+
+              <div class="upload-help">
+                PNG or JPG up to 5MB
+              </div>
+
+            </div>
+
+          } @else {
+
+            <div class="image-preview-box">
+
+              <img
+                class="image-preview"
+                [src]="imagePreview"
+                alt="Selected lost item image"
+              >
+
+              <div class="selected-file-name">
+                {{ selectedImage?.name }}
+              </div>
+
+              <button
+                type="button"
+                class="remove-image-btn"
+                (click)="removeImage($event)"
+              >
+                Remove image
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+
+        @if (imageErrorMessage) {
+
+          <small class="field-error">
+            {{ imageErrorMessage }}
+          </small>
+
+        }
+
+      </div>
+
+    </div>
+
+    <div class="form-actions">
+
+      <a
+        class="btn btn-light"
+        routerLink="/"
+      >
+        Cancel
+      </a>
+
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="
+          isSubmitting ||
+          !descriptionIsLongEnough
+        "
+      >
+
+        @if (isSubmitting) {
+          Submitting...
+        } @else {
+          Submit Report
+        }
+
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+
+@if (showSuccessModal) {
+
+  <div
+    class="success-modal-overlay"
+    (click)="closeSuccessModal()"
+  >
+
+    <div
+      class="success-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="successModalTitle"
+      (click)="$event.stopPropagation()"
+    >
+
+      <button
+        type="button"
+        class="modal-close-button"
+        aria-label="Close success message"
+        (click)="closeSuccessModal()"
+      >
+        ×
+      </button>
+
+      <div class="success-icon">
+        ✓
+      </div>
+
+      <h2 id="successModalTitle">
+        Lost Item Reported!
+      </h2>
+
+      <p>
+        Your lost item report has been submitted successfully.
+        It is now visible to other CampusFind users.
+      </p>
+
+      <div class="success-modal-actions">
+
+        <button
+          type="button"
+          class="view-items-button"
+          (click)="viewLostItems()"
+        >
+          View Lost Items
+        </button>
+
+        <button
+          type="button"
+          class="report-another-button"
+          (click)="reportAnotherItem()"
+        >
+          Report Another Item
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

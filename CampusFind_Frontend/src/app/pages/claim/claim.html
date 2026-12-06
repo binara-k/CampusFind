@@ -1,0 +1,355 @@
+<div class="claim-page">
+
+  @if (isLoading) {
+
+    <div class="page-message">
+
+      <span class="loading-spinner"></span>
+
+      Loading item information...
+
+    </div>
+
+  } @else if (!item) {
+
+    <div class="page-message error-state">
+
+      <i class="bi bi-exclamation-circle"></i>
+
+      <p>
+        {{ errorMessage }}
+      </p>
+
+      <a
+        class="btn btn-light"
+        routerLink="/found-items"
+      >
+        Return to Found Items
+      </a>
+
+    </div>
+
+  } @else {
+
+    <a
+      class="back"
+      [routerLink]="[
+        '/item',
+        'found',
+        item.foundItemId
+      ]"
+    >
+      <i class="bi bi-arrow-left"></i>
+      Back to item
+    </a>
+
+    <div class="item-summary card">
+
+      <div class="summary-image-wrapper">
+
+        @if (
+          item.imageUrl &&
+          !imageFailed
+        ) {
+
+          <img
+            [src]="getImageUrl(item.imageUrl)"
+            [alt]="item.itemName"
+            (error)="handleImageError()"
+          >
+
+        } @else {
+
+          <div class="image-placeholder">
+            <i class="bi bi-image"></i>
+          </div>
+
+        }
+
+      </div>
+
+      <div class="summary-content">
+
+        <h3>
+          {{ item.itemName }}
+        </h3>
+
+        <p>
+          <i class="bi bi-geo-alt"></i>
+          Found at:
+          {{ item.foundLocation }}
+        </p>
+
+        <p>
+          <i class="bi bi-calendar3"></i>
+          Found on:
+          {{
+            item.foundDate |
+            date:'dd MMM yyyy'
+          }}
+        </p>
+
+      </div>
+
+      <span
+        class="status-badge"
+        [class.available-status]="
+          item.status.toLowerCase() === 'available'
+        "
+        [class.claimed-status]="
+          item.status.toLowerCase() === 'claimed'
+        "
+        [class.returned-status]="
+          item.status.toLowerCase() === 'returned'
+        "
+      >
+        {{ item.status }}
+      </span>
+
+    </div>
+
+    <div class="claim-form card">
+
+      <div class="form-heading">
+
+        <span class="form-icon">
+          <i class="bi bi-clipboard-check"></i>
+        </span>
+
+        <div>
+
+          <h2>
+            Submit a Claim
+          </h2>
+
+          <p>
+            Your account information is filled automatically,
+            but you can edit it for this claim.
+          </p>
+
+        </div>
+
+      </div>
+
+      @if (successMessage) {
+
+        <div class="notice success-notice">
+
+          <i class="bi bi-check-circle"></i>
+
+          {{ successMessage }}
+
+        </div>
+
+      }
+
+      @if (errorMessage) {
+
+        <div class="notice error-notice">
+
+          <i class="bi bi-exclamation-circle"></i>
+
+          {{ errorMessage }}
+
+        </div>
+
+      }
+
+      <form
+        class="form-grid"
+        novalidate
+        (ngSubmit)="submitClaim()"
+      >
+
+        <div class="field">
+
+          <label for="claimantName">
+            Your Name *
+          </label>
+
+          <input
+            id="claimantName"
+            name="claimantName"
+            type="text"
+            [(ngModel)]="form.claimantName"
+            required
+            minlength="2"
+            maxlength="150"
+            [class.input-invalid]="
+              claimantNameInvalid
+            "
+          >
+
+          @if (claimantNameInvalid) {
+
+            <small class="field-error">
+
+              @if (!form.claimantName.trim()) {
+                Your name is required.
+              } @else {
+                Your name must contain at least 2 characters.
+              }
+
+            </small>
+
+          }
+
+        </div>
+
+        <div class="field">
+
+          <label for="claimantEmail">
+            Email *
+          </label>
+
+          <input
+            id="claimantEmail"
+            name="claimantEmail"
+            type="email"
+            [(ngModel)]="form.claimantEmail"
+            required
+            maxlength="150"
+            [class.input-invalid]="
+              claimantEmailInvalid
+            "
+          >
+
+          @if (claimantEmailInvalid) {
+
+            <small class="field-error">
+
+              @if (!form.claimantEmail.trim()) {
+                Email address is required.
+              } @else {
+                Please enter a valid email address.
+              }
+
+            </small>
+
+          }
+
+        </div>
+
+        <div class="field">
+
+          <label for="claimantPhone">
+            Phone Number
+          </label>
+
+          <input
+            id="claimantPhone"
+            name="claimantPhone"
+            type="text"
+            [(ngModel)]="form.claimantPhone"
+            maxlength="15"
+            placeholder="e.g., 0771234567"
+            [class.input-invalid]="
+              claimantPhoneInvalid
+            "
+          >
+
+          @if (claimantPhoneInvalid) {
+
+            <small class="field-error">
+              Please enter a valid phone number.
+            </small>
+
+          }
+
+        </div>
+
+        <div class="field proof-field">
+
+          <label for="proofDescription">
+            Proof / Additional Information *
+          </label>
+
+          <textarea
+            id="proofDescription"
+            name="proofDescription"
+            rows="6"
+            minlength="50"
+            maxlength="500"
+            [(ngModel)]="form.proof"
+            placeholder="Describe identifying features, contents, purchase information, or other details that prove this item belongs to you..."
+            [class.input-invalid]="
+              proofInvalid
+            "
+          ></textarea>
+
+          <div class="counter">
+            {{ form.proof.length }}/500
+          </div>
+
+          @if (proofInvalid) {
+
+            <small class="field-error">
+
+              @if (!form.proof.trim()) {
+                Proof information is required.
+              } @else {
+                Please enter at least 10 characters.
+              }
+
+            </small>
+
+          }
+
+        </div>
+
+        <div class="claim-guidance field full">
+
+          <i class="bi bi-shield-check"></i>
+
+          <p>
+            Do not include passwords, PINs, or other sensitive information.
+            An administrator will review your claim.
+          </p>
+
+        </div>
+
+        <div class="actions field full">
+
+          <a
+            class="btn btn-light"
+            [routerLink]="[
+              '/item',
+              'found',
+              item.foundItemId
+            ]"
+          >
+            Cancel
+          </a>
+
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="
+              isSubmitting ||
+              !canSubmit
+            "
+          >
+
+            @if (isSubmitting) {
+
+              <span class="button-spinner"></span>
+              Submitting...
+
+            } @else {
+
+              <i class="bi bi-send"></i>
+              Submit Claim
+
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+</div>

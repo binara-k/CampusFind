@@ -1,0 +1,1721 @@
+<div class="admin-page">
+
+  <div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+      <div class="admin-brand">
+
+        <span class="admin-brand-icon">
+          <i class="bi bi-shield-check"></i>
+        </span>
+
+        <div>
+          <strong>CampusFind</strong>
+          <small>Administration</small>
+        </div>
+
+      </div>
+
+      <nav class="admin-navigation">
+
+        <button
+          type="button"
+          [class.active]="activeSection === 'dashboard'"
+          (click)="showSection('dashboard')"
+        >
+          <i class="bi bi-grid"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeSection === 'claims'"
+          (click)="showSection('claims')"
+        >
+          <i class="bi bi-clipboard-check"></i>
+          <span>Claims</span>
+
+          @if (pendingClaimCount > 0) {
+            <span class="navigation-count">
+              {{ pendingClaimCount }}
+            </span>
+          }
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeSection === 'lost-items'"
+          (click)="showSection('lost-items')"
+        >
+          <i class="bi bi-search"></i>
+          <span>Lost Items</span>
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeSection === 'found-items'"
+          (click)="showSection('found-items')"
+        >
+          <i class="bi bi-box-seam"></i>
+          <span>Found Items</span>
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeSection === 'users'"
+          (click)="showSection('users')"
+        >
+          <i class="bi bi-people"></i>
+          <span>Users</span>
+        </button>
+
+        <button
+          type="button"
+          [class.active]="activeSection === 'categories'"
+          (click)="showSection('categories')"
+        >
+          <i class="bi bi-tags"></i>
+          <span>Categories</span>
+        </button>
+
+       <a
+         routerLink="/"
+         class="back-home-button"
+        >
+       <i class="bi bi-house-door"></i>
+       <span>Back to Home</span>
+       </a>
+
+      </nav>
+
+      <div class="admin-user">
+
+        <span class="admin-avatar">
+          {{ getInitials(currentUser) }}
+        </span>
+
+        <div>
+          <strong>
+            {{ currentUser?.firstName }}
+            {{ currentUser?.lastName }}
+          </strong>
+
+          <small>Administrator</small>
+        </div>
+
+      </div>
+
+    </aside>
+
+    <main class="admin-main">
+
+      @if (isLoading) {
+
+        <div class="admin-loading">
+          <span class="loading-spinner"></span>
+          <p>Loading admin dashboard...</p>
+        </div>
+
+      } @else {
+
+        @if (successMessage) {
+
+          <div class="admin-alert success-alert">
+
+            <i class="bi bi-check-circle"></i>
+
+            <span>
+              {{ successMessage }}
+            </span>
+
+            <button
+              type="button"
+              (click)="successMessage = ''"
+            >
+              <i class="bi bi-x"></i>
+            </button>
+
+          </div>
+
+        }
+
+        @if (errorMessage) {
+
+          <div class="admin-alert error-alert">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            <span>
+              {{ errorMessage }}
+            </span>
+
+            <button
+              type="button"
+              (click)="errorMessage = ''"
+            >
+              <i class="bi bi-x"></i>
+            </button>
+
+          </div>
+
+        }
+
+        <header class="page-header">
+
+          <div>
+            <span class="page-label">
+              Administration
+            </span>
+
+            <h1>
+              {{ sectionTitle }}
+            </h1>
+
+            <p>
+              {{ sectionDescription }}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="refresh-button"
+            (click)="loadAdminData()"
+          >
+            <i class="bi bi-arrow-clockwise"></i>
+            Refresh
+          </button>
+
+        </header>
+
+        @if (activeSection === 'dashboard') {
+
+          <section class="statistics-grid">
+
+            <article class="statistic-card">
+
+              <span class="statistic-icon users-icon">
+                <i class="bi bi-people"></i>
+              </span>
+
+              <div>
+                <small>Total Users</small>
+                <strong>{{ totalUsers }}</strong>
+                <span>Registered accounts</span>
+              </div>
+
+            </article>
+
+            <article class="statistic-card">
+
+              <span class="statistic-icon lost-icon">
+                <i class="bi bi-search"></i>
+              </span>
+
+              <div>
+                <small>Lost Items</small>
+                <strong>{{ totalLostItems }}</strong>
+                <span>Submitted reports</span>
+              </div>
+
+            </article>
+
+            <article class="statistic-card">
+
+              <span class="statistic-icon found-icon">
+                <i class="bi bi-box-seam"></i>
+              </span>
+
+              <div>
+                <small>Found Items</small>
+                <strong>{{ totalFoundItems }}</strong>
+                <span>Submitted reports</span>
+              </div>
+
+            </article>
+
+            <article class="statistic-card">
+
+              <span class="statistic-icon claims-icon">
+                <i class="bi bi-clipboard-check"></i>
+              </span>
+
+              <div>
+                <small>Total Claims</small>
+                <strong>{{ totalClaims }}</strong>
+
+                <span>
+                  {{ pendingClaimCount }}
+                  awaiting review
+                </span>
+              </div>
+
+            </article>
+
+          </section>
+
+          <section class="status-overview">
+
+            <article>
+
+              <div>
+                <span class="status-dot pending-dot"></span>
+                Pending Claims
+              </div>
+
+              <strong>
+                {{ pendingClaimCount }}
+              </strong>
+
+            </article>
+
+            <article>
+
+              <div>
+                <span class="status-dot approved-dot"></span>
+                Approved Claims
+              </div>
+
+              <strong>
+                {{ approvedClaimCount }}
+              </strong>
+
+            </article>
+
+            <article>
+
+              <div>
+                <span class="status-dot rejected-dot"></span>
+                Rejected Claims
+              </div>
+
+              <strong>
+                {{ rejectedClaimCount }}
+              </strong>
+
+            </article>
+
+            <article>
+
+              <div>
+                <span class="status-dot returned-dot"></span>
+                Returned Items
+              </div>
+
+              <strong>
+                {{ returnedItemCount }}
+              </strong>
+
+            </article>
+
+          </section>
+
+          <section class="content-card">
+
+            <div class="section-heading">
+
+              <div>
+                <h2>Recent Claims</h2>
+
+                <p>
+                  Review the latest ownership claims.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="view-all-button"
+                (click)="showSection('claims')"
+              >
+                View all claims
+                <i class="bi bi-arrow-right"></i>
+              </button>
+
+            </div>
+
+            @if (recentClaims.length === 0) {
+
+              <div class="empty-state">
+
+                <i class="bi bi-inbox"></i>
+
+                <h3>No claims found</h3>
+
+                <p>
+                  Submitted claims will appear here.
+                </p>
+
+              </div>
+
+            } @else {
+
+              <div class="table-wrapper">
+
+                <table>
+
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Claimant</th>
+                      <th>Submitted</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    @for (
+                      claim of recentClaims;
+                      track claim.claimId
+                    ) {
+
+                      <tr>
+
+                        <td>
+
+                          <div class="item-cell">
+
+                            <span class="table-thumbnail">
+
+                              @if (claim.foundItem?.imageUrl) {
+
+                                <img
+                                  [src]="getImageUrl(claim.foundItem.imageUrl)"
+                                  [alt]="claim.foundItem.itemName"
+                                >
+
+                              } @else {
+
+                                <i class="bi bi-image"></i>
+
+                              }
+
+                            </span>
+
+                            <div>
+
+                              <strong>
+                                {{ claim.foundItem?.itemName || 'Unknown item' }}
+                              </strong>
+
+                              <small>
+                                Claim #{{ claim.claimId }}
+                              </small>
+
+                            </div>
+
+                          </div>
+
+                        </td>
+
+                        <td>
+
+                          <div class="claimant-cell">
+
+                            <strong>
+                              {{ claim.claimantName }}
+                            </strong>
+
+                            <small>
+                              {{ claim.claimantEmail }}
+                            </small>
+
+                          </div>
+
+                        </td>
+
+                        <td>
+                          {{ claim.claimDate | date:'dd MMM yyyy' }}
+                        </td>
+
+                        <td>
+
+                          <span
+                            class="status-badge"
+                            [class.pending-status]="claim.status === 'Pending'"
+                            [class.approved-status]="claim.status === 'Approved'"
+                            [class.rejected-status]="claim.status === 'Rejected'"
+                            [class.returned-status]="claim.status === 'Returned'"
+                          >
+                            {{ claim.status }}
+                          </span>
+
+                        </td>
+
+                        <td>
+
+                          <button
+                            type="button"
+                            class="table-action-button"
+                            (click)="openClaim(claim)"
+                          >
+                            View
+                          </button>
+
+                        </td>
+
+                      </tr>
+
+                    }
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            }
+
+          </section>
+
+        }
+
+        @if (activeSection === 'claims') {
+
+          <section class="claim-summary-grid">
+
+            <button
+              type="button"
+              [class.selected]="selectedClaimFilter === 'All'"
+              (click)="selectedClaimFilter = 'All'"
+            >
+              <small>All Claims</small>
+              <strong>{{ totalClaims }}</strong>
+            </button>
+
+            <button
+              type="button"
+              [class.selected]="selectedClaimFilter === 'Pending'"
+              (click)="selectedClaimFilter = 'Pending'"
+            >
+              <small>Pending</small>
+              <strong>{{ pendingClaimCount }}</strong>
+            </button>
+
+            <button
+              type="button"
+              [class.selected]="selectedClaimFilter === 'Approved'"
+              (click)="selectedClaimFilter = 'Approved'"
+            >
+              <small>Approved</small>
+              <strong>{{ approvedClaimCount }}</strong>
+            </button>
+
+            <button
+              type="button"
+              [class.selected]="selectedClaimFilter === 'Rejected'"
+              (click)="selectedClaimFilter = 'Rejected'"
+            >
+              <small>Rejected</small>
+              <strong>{{ rejectedClaimCount }}</strong>
+            </button>
+
+          </section>
+
+          <section class="content-card">
+
+            <div class="management-toolbar">
+
+              <div class="management-search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                  type="search"
+                  [(ngModel)]="claimSearchText"
+                  placeholder="Search claims..."
+                >
+
+              </div>
+
+              <span>
+                {{ filteredClaims.length }}
+                claim(s)
+              </span>
+
+            </div>
+
+            <div class="card-list">
+
+              @for (
+                claim of filteredClaims;
+                track claim.claimId
+              ) {
+
+                <article class="management-card">
+
+                  <div class="management-card-header">
+
+                    <div class="item-cell">
+
+                      <span class="large-thumbnail">
+
+                        @if (claim.foundItem?.imageUrl) {
+
+                          <img
+                            [src]="getImageUrl(claim.foundItem.imageUrl)"
+                            [alt]="claim.foundItem.itemName"
+                          >
+
+                        } @else {
+
+                          <i class="bi bi-image"></i>
+
+                        }
+
+                      </span>
+
+                      <div>
+
+                        <small>Found Item</small>
+
+                        <h3>
+                          {{ claim.foundItem?.itemName }}
+                        </h3>
+
+                        <span>
+                          Claim #{{ claim.claimId }}
+                          ·
+                          {{ claim.claimDate | date:'dd MMM yyyy' }}
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                    <span
+                      class="status-badge"
+                      [class.pending-status]="claim.status === 'Pending'"
+                      [class.approved-status]="claim.status === 'Approved'"
+                      [class.rejected-status]="claim.status === 'Rejected'"
+                      [class.returned-status]="claim.status === 'Returned'"
+                    >
+                      {{ claim.status }}
+                    </span>
+
+                  </div>
+
+                  <div class="information-grid">
+
+                    <div>
+                      <small>Claimant</small>
+                      <strong>{{ claim.claimantName }}</strong>
+                    </div>
+
+                    <div>
+                      <small>Email</small>
+                      <strong>{{ claim.claimantEmail }}</strong>
+                    </div>
+
+                    <div>
+                      <small>Phone</small>
+
+                      <strong>
+                        {{ claim.claimantPhone || 'Not provided' }}
+                      </strong>
+                    </div>
+
+                  </div>
+
+                  <div class="proof-box">
+
+                    <small>Ownership Proof</small>
+
+                    <p>
+                      {{ claim.proofDescription }}
+                    </p>
+
+                  </div>
+
+                  <div class="row-actions">
+
+                    <button
+                      type="button"
+                      class="view-button"
+                      (click)="openClaim(claim)"
+                    >
+                      <i class="bi bi-eye"></i>
+                      View
+                    </button>
+
+                    @if (claim.status === 'Pending') {
+
+                      <button
+                        type="button"
+                        class="reject-button"
+                        [disabled]="isClaimUpdating(claim.claimId)"
+                        (click)="rejectClaim(claim)"
+                      >
+                        <i class="bi bi-x-circle"></i>
+                        Reject
+                      </button>
+
+                      <button
+                        type="button"
+                        class="approve-button"
+                        [disabled]="isClaimUpdating(claim.claimId)"
+                        (click)="approveClaim(claim)"
+                      >
+
+                        @if (isClaimUpdating(claim.claimId)) {
+
+                          <span class="button-spinner"></span>
+                          Updating...
+
+                        } @else {
+
+                          <i class="bi bi-check-circle"></i>
+                          Approve
+
+                        }
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                </article>
+
+              }
+
+              @if (filteredClaims.length === 0) {
+
+                <div class="empty-state">
+
+                  <i class="bi bi-inbox"></i>
+
+                  <h3>No matching claims</h3>
+
+                  <p>
+                    Try another search or filter.
+                  </p>
+
+                </div>
+
+              }
+
+            </div>
+
+          </section>
+
+        }
+
+        @if (activeSection === 'lost-items') {
+
+          <section class="content-card">
+
+            <div class="management-toolbar">
+
+              <div class="management-search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                  type="search"
+                  [(ngModel)]="lostSearchText"
+                  placeholder="Search lost items..."
+                >
+
+              </div>
+
+              <span>
+                {{ filteredLostItems.length }}
+                report(s)
+              </span>
+
+            </div>
+
+            <div class="table-wrapper">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Reporter</th>
+                    <th>Category</th>
+                    <th>Lost Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  @for (
+                    item of filteredLostItems;
+                    track item.lostItemId
+                  ) {
+
+                    <tr>
+
+                      <td>
+
+                        <div class="item-cell">
+
+                          <span class="table-thumbnail">
+
+                            @if (item.imageUrl) {
+
+                              <img
+                                [src]="getImageUrl(item.imageUrl)"
+                                [alt]="item.itemName"
+                              >
+
+                            } @else {
+
+                              <i class="bi bi-image"></i>
+
+                            }
+
+                          </span>
+
+                          <div>
+
+                            <strong>
+                              {{ item.itemName }}
+                            </strong>
+
+                            <small>
+                              {{ item.lostLocation }}
+                            </small>
+
+                          </div>
+
+                        </div>
+
+                      </td>
+
+                      <td>
+                        {{ getUserFullName(item.user) }}
+                      </td>
+
+                      <td>
+                        {{ item.category?.categoryName || 'Other' }}
+                      </td>
+
+                      <td>
+                        {{ item.lostDate | date:'dd MMM yyyy' }}
+                      </td>
+
+                      <td>
+
+                        <span class="item-status">
+                          {{ item.status }}
+                        </span>
+
+                      </td>
+
+                      <td>
+
+                        <button
+                          type="button"
+                          class="delete-button"
+                          [disabled]="isDeletingItem('lost-' + item.lostItemId)"
+                          (click)="deleteLostItem(item)"
+                        >
+                          <i class="bi bi-trash"></i>
+
+                          @if (isDeletingItem('lost-' + item.lostItemId)) {
+                            Deleting...
+                          } @else {
+                            Delete
+                          }
+                        </button>
+
+                      </td>
+
+                    </tr>
+
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            @if (filteredLostItems.length === 0) {
+
+              <div class="empty-state">
+
+                <i class="bi bi-search"></i>
+
+                <h3>No lost items found</h3>
+
+                <p>
+                  No reports match your search.
+                </p>
+
+              </div>
+
+            }
+
+          </section>
+
+        }
+
+        @if (activeSection === 'found-items') {
+
+          <section class="content-card">
+
+            <div class="management-toolbar">
+
+              <div class="management-search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                  type="search"
+                  [(ngModel)]="foundSearchText"
+                  placeholder="Search found items..."
+                >
+
+              </div>
+
+              <span>
+                {{ filteredFoundItems.length }}
+                report(s)
+              </span>
+
+            </div>
+
+            <div class="table-wrapper">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Reporter</th>
+                    <th>Category</th>
+                    <th>Found Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  @for (
+                    item of filteredFoundItems;
+                    track item.foundItemId
+                  ) {
+
+                    <tr>
+
+                      <td>
+
+                        <div class="item-cell">
+
+                          <span class="table-thumbnail">
+
+                            @if (item.imageUrl) {
+
+                              <img
+                                [src]="getImageUrl(item.imageUrl)"
+                                [alt]="item.itemName"
+                              >
+
+                            } @else {
+
+                              <i class="bi bi-image"></i>
+
+                            }
+
+                          </span>
+
+                          <div>
+
+                            <strong>
+                              {{ item.itemName }}
+                            </strong>
+
+                            <small>
+                              {{ item.foundLocation }}
+                            </small>
+
+                          </div>
+
+                        </div>
+
+                      </td>
+
+                      <td>
+                        {{ item.finderName || 'Unknown user' }}
+                      </td>
+
+                      <td>
+                        {{ item.categoryName || 'Uncategorized' }}
+                      </td>
+
+                      <td>
+                        {{ item.foundDate | date:'dd MMM yyyy' }}
+                      </td>
+
+                      <td>
+
+                        <span class="item-status">
+                          {{ item.status }}
+                        </span>
+
+                      </td>
+
+                      <td>
+
+                        <button
+                          type="button"
+                          class="delete-button"
+                          [disabled]="isDeletingItem('found-' + item.foundItemId)"
+                          (click)="deleteFoundItem(item)"
+                        >
+                          <i class="bi bi-trash"></i>
+
+                          @if (isDeletingItem('found-' + item.foundItemId)) {
+                            Deleting...
+                          } @else {
+                            Delete
+                          }
+                        </button>
+
+                      </td>
+
+                    </tr>
+
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            @if (filteredFoundItems.length === 0) {
+
+              <div class="empty-state">
+
+                <i class="bi bi-box-seam"></i>
+
+                <h3>No found items found</h3>
+
+                <p>
+                  No reports match your search.
+                </p>
+
+              </div>
+
+            }
+
+          </section>
+
+        }
+
+        @if (activeSection === 'users') {
+
+          <section class="content-card">
+
+            <div class="management-toolbar">
+
+              <div class="management-search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                  type="search"
+                  [(ngModel)]="userSearchText"
+                  placeholder="Search users..."
+                >
+
+              </div>
+
+              <span>
+                {{ filteredUsers.length }}
+                user(s)
+              </span>
+
+            </div>
+
+            <div class="table-wrapper">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  @for (
+                    user of filteredUsers;
+                    track user.userId
+                  ) {
+
+                    <tr>
+
+                      <td>
+
+                        <div class="user-cell">
+
+                          <span class="user-avatar">
+                            {{ getInitials(user) }}
+                          </span>
+
+                          <div>
+
+                            <strong>
+                              {{ getUserFullName(user) }}
+                            </strong>
+
+                            <small>
+                              User #{{ user.userId }}
+                            </small>
+
+                          </div>
+
+                        </div>
+
+                      </td>
+
+                      <td>
+                        {{ user.email }}
+                      </td>
+
+                      <td>
+                        {{ user.phoneNumber || 'Not provided' }}
+                      </td>
+
+                      <td>
+
+                        <span class="role-badge">
+                          {{ user.role }}
+                        </span>
+
+                      </td>
+
+                      <td>
+
+                        <span
+                          class="user-status-badge"
+                          [class.active-user-status]="
+                            (user.status || 'Active') === 'Active'
+                          "
+                          [class.inactive-user-status]="
+                            user.status === 'Inactive'
+                          "
+                          [class.suspended-user-status]="
+                            user.status === 'Suspended'
+                          "
+                        >
+                          {{ user.status || 'Active' }}
+                        </span>
+
+                      </td>
+
+                      <td>
+
+                        <div class="user-action-buttons">
+
+                          @if (
+                            user.userId === currentUser?.userId
+                          ) {
+
+                            <span class="current-admin-label">
+                              <i class="bi bi-shield-check"></i>
+                              Current Admin
+                            </span>
+
+                          } @else {
+
+                            @if (
+                              user.role !== 'Admin' &&
+                              (user.status || 'Active') === 'Active'
+                            ) {
+
+                              <button
+                                type="button"
+                                class="suspend-button"
+                                [disabled]="isUserUpdating(user.userId)"
+                                (click)="suspendUser(user)"
+                              >
+                                <i class="bi bi-person-lock"></i>
+
+                                @if (isUserUpdating(user.userId)) {
+                                  Updating...
+                                } @else {
+                                  Suspend
+                                }
+                              </button>
+
+                            }
+
+                            @if (
+                              user.status === 'Suspended' ||
+                              user.status === 'Inactive'
+                            ) {
+
+                              <button
+                                type="button"
+                                class="activate-button"
+                                [disabled]="isUserUpdating(user.userId)"
+                                (click)="activateUser(user)"
+                              >
+                                <i class="bi bi-person-check"></i>
+
+                                @if (isUserUpdating(user.userId)) {
+                                  Updating...
+                                } @else {
+                                  Activate
+                                }
+                              </button>
+
+                            }
+
+                          }
+
+                        </div>
+
+                      </td>
+
+                    </tr>
+
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+            @if (filteredUsers.length === 0) {
+
+              <div class="empty-state">
+
+                <i class="bi bi-people"></i>
+
+                <h3>No users found</h3>
+
+                <p>
+                  No users match your search.
+                </p>
+
+              </div>
+
+            }
+
+          </section>
+
+        }
+
+        @if (activeSection === 'categories') {
+
+          <section class="categories-stack">
+
+            <section class="content-card categories-list-card">
+
+              <div class="management-toolbar">
+
+                <div class="management-search">
+
+                  <i class="bi bi-search"></i>
+
+                  <input
+                    type="search"
+                    [(ngModel)]="categorySearchText"
+                    placeholder="Search categories..."
+                  >
+
+                </div>
+
+                <span>
+                  {{ filteredCategories.length }}
+                  category(s)
+                </span>
+
+              </div>
+
+              <div class="category-list">
+
+                @for (
+                  category of filteredCategories;
+                  track category.categoryId
+                ) {
+
+                  <article class="category-row">
+
+                    <span class="category-icon">
+                      <i class="bi bi-tag"></i>
+                    </span>
+
+                    <div>
+
+                      <strong>
+                        {{ category.categoryName }}
+                      </strong>
+
+                      <p>
+                        {{
+                          category.description ||
+                          'No description provided.'
+                        }}
+                      </p>
+
+                    </div>
+
+                    <div class="category-actions">
+
+                      <button
+                        type="button"
+                        class="edit-button"
+                        (click)="editCategory(category)"
+                      >
+                        <i class="bi bi-pencil"></i>
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        class="delete-button"
+                        [disabled]="isDeletingItem('category-' + category.categoryId)"
+                        (click)="deleteCategory(category)"
+                      >
+                        <i class="bi bi-trash"></i>
+
+                        @if (isDeletingItem('category-' + category.categoryId)) {
+                          Deleting...
+                        } @else {
+                          Delete
+                        }
+                      </button>
+
+                    </div>
+
+                  </article>
+
+                }
+
+                @if (filteredCategories.length === 0) {
+
+                  <div class="empty-state">
+
+                    <i class="bi bi-tags"></i>
+
+                    <h3>No categories found</h3>
+
+                    <p>
+                      Add a category using the form below.
+                    </p>
+
+                  </div>
+
+                }
+
+              </div>
+
+            </section>
+
+            <article
+              class="category-form-card content-card category-editor-card"
+              id="category-form"
+            >
+
+              <div class="category-form-heading">
+
+                <div>
+
+                  <span class="page-label">
+                    Category Editor
+                  </span>
+
+                  <h2>
+                    {{
+                      categoryForm.categoryId
+                        ? 'Edit Category'
+                        : 'Add New Category'
+                    }}
+                  </h2>
+
+                  <p>
+                    Categories are used for lost and found item reports.
+                  </p>
+
+                </div>
+
+                @if (categoryForm.categoryId) {
+
+                  <button
+                    type="button"
+                    class="cancel-button"
+                    (click)="cancelCategoryEdit()"
+                    [disabled]="isSavingCategory"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                    Cancel Edit
+                  </button>
+
+                }
+
+              </div>
+
+              <div class="category-form-grid">
+
+                <div class="form-field">
+
+                  <label for="categoryName">
+                    Category Name *
+                  </label>
+
+                  <input
+                    id="categoryName"
+                    type="text"
+                    [(ngModel)]="categoryForm.categoryName"
+                    maxlength="100"
+                    placeholder="Enter category name"
+                  >
+
+                </div>
+
+                <div class="form-field">
+
+                  <label for="categoryDescription">
+                    Description
+                  </label>
+
+                  <textarea
+                    id="categoryDescription"
+                    [(ngModel)]="categoryForm.description"
+                    rows="4"
+                    maxlength="300"
+                    placeholder="Enter category description"
+                  ></textarea>
+
+                </div>
+
+              </div>
+
+              <div class="category-form-actions">
+
+                <button
+                  type="button"
+                  class="save-button"
+                  (click)="saveCategory()"
+                  [disabled]="isSavingCategory"
+                >
+
+                  @if (isSavingCategory) {
+
+                    <span class="button-spinner"></span>
+                    Saving...
+
+                  } @else {
+
+                    <i class="bi bi-check-lg"></i>
+
+                    {{
+                      categoryForm.categoryId
+                        ? 'Update Category'
+                        : 'Add Category'
+                    }}
+
+                  }
+
+                </button>
+
+              </div>
+
+            </article>
+
+          </section>
+
+        }
+
+      }
+
+    </main>
+
+  </div>
+
+  @if (selectedClaim) {
+
+    <div
+      class="modal-backdrop"
+      (click)="closeClaim()"
+    >
+
+      <section
+        class="claim-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+        <header class="modal-header">
+
+          <div>
+
+            <span>Claim Details</span>
+
+            <h2>
+              {{ selectedClaim.foundItem?.itemName }}
+            </h2>
+
+          </div>
+
+          <button
+            type="button"
+            (click)="closeClaim()"
+            [disabled]="isUpdatingClaim || showConfirmationModal"
+          >
+            <i class="bi bi-x-lg"></i>
+          </button>
+
+        </header>
+
+        <div class="modal-body">
+
+          <div class="modal-item-summary">
+
+            <span class="large-thumbnail">
+
+              @if (selectedClaim.foundItem?.imageUrl) {
+
+                <img
+                  [src]="getImageUrl(selectedClaim.foundItem.imageUrl)"
+                  [alt]="selectedClaim.foundItem.itemName"
+                >
+
+              } @else {
+
+                <i class="bi bi-image"></i>
+
+              }
+
+            </span>
+
+            <div>
+
+              <small>Found Item</small>
+
+              <h3>
+                {{ selectedClaim.foundItem?.itemName }}
+              </h3>
+
+              <p>
+                {{ selectedClaim.foundItem?.foundLocation }}
+              </p>
+
+            </div>
+
+            <span
+              class="status-badge"
+              [class.pending-status]="selectedClaim.status === 'Pending'"
+              [class.approved-status]="selectedClaim.status === 'Approved'"
+              [class.rejected-status]="selectedClaim.status === 'Rejected'"
+              [class.returned-status]="selectedClaim.status === 'Returned'"
+            >
+              {{ selectedClaim.status }}
+            </span>
+
+          </div>
+
+          <div class="modal-grid">
+
+            <div>
+
+              <small>Claimant Name</small>
+
+              <strong>
+                {{ selectedClaim.claimantName }}
+              </strong>
+
+            </div>
+
+            <div>
+
+              <small>Email</small>
+
+              <strong>
+                {{ selectedClaim.claimantEmail }}
+              </strong>
+
+            </div>
+
+            <div>
+
+              <small>Phone</small>
+
+              <strong>
+                {{ selectedClaim.claimantPhone || 'Not provided' }}
+              </strong>
+
+            </div>
+
+            <div>
+
+              <small>Claim Date</small>
+
+              <strong>
+                {{ selectedClaim.claimDate | date:'dd MMM yyyy' }}
+              </strong>
+
+            </div>
+
+          </div>
+
+          <div class="modal-proof">
+
+            <small>Ownership Proof</small>
+
+            <p>
+              {{ selectedClaim.proofDescription }}
+            </p>
+
+          </div>
+
+        </div>
+
+        <footer class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeClaim()"
+            [disabled]="isUpdatingClaim || showConfirmationModal"
+          >
+            Close
+          </button>
+
+          @if (selectedClaim.status === 'Pending') {
+
+            <button
+              type="button"
+              class="reject-button"
+              [disabled]="isUpdatingClaim"
+              (click)="rejectClaim(selectedClaim)"
+            >
+              <i class="bi bi-x-circle"></i>
+              Reject
+            </button>
+
+            <button
+              type="button"
+              class="approve-button"
+              [disabled]="isUpdatingClaim"
+              (click)="approveClaim(selectedClaim)"
+            >
+              <i class="bi bi-check-circle"></i>
+              Approve Claim
+            </button>
+
+          }
+
+        </footer>
+
+      </section>
+
+    </div>
+
+  }
+
+  @if (showConfirmationModal) {
+
+    <div
+      class="confirmation-backdrop"
+      (click)="closeConfirmationModal()"
+    >
+
+      <section
+        class="confirmation-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+        <button
+          type="button"
+          class="confirmation-close"
+          [disabled]="confirmationInProgress"
+          (click)="closeConfirmationModal()"
+          aria-label="Close confirmation"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+
+        <div
+          class="confirmation-icon"
+          [class.confirmation-success-icon]="confirmationTone === 'success'"
+          [class.confirmation-danger-icon]="confirmationTone === 'danger'"
+        >
+
+          @if (confirmationTone === 'success') {
+            <i class="bi bi-check-circle"></i>
+          } @else {
+            <i class="bi bi-exclamation-triangle"></i>
+          }
+
+        </div>
+
+        <div class="confirmation-content">
+
+          <h2>
+            {{ confirmationTitle }}
+          </h2>
+
+          <p>
+            {{ confirmationMessage }}
+          </p>
+
+        </div>
+
+        <div class="confirmation-actions">
+
+          <button
+            type="button"
+            class="confirmation-cancel-button"
+            [disabled]="confirmationInProgress"
+            (click)="closeConfirmationModal()"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="confirmation-submit-button"
+            [class.confirmation-approve-button]="confirmationTone === 'success'"
+            [class.confirmation-delete-button]="confirmationTone === 'danger'"
+            [disabled]="confirmationInProgress"
+            (click)="confirmSelectedAction()"
+          >
+
+            @if (confirmationInProgress) {
+
+              <span class="confirmation-spinner"></span>
+              Processing...
+
+            } @else {
+
+              @if (confirmationTone === 'success') {
+                <i class="bi bi-check-circle"></i>
+              } @else {
+                <i class="bi bi-exclamation-triangle"></i>
+              }
+
+              {{ confirmationButtonText }}
+
+            }
+
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  }
+
+</div>

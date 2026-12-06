@@ -1,0 +1,30 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# Backend generated files
+**/target/
+
+# Uploaded images and files
+**/uploads/*
+!**/uploads/.gitkeep
+
+# Frontend dependencies
+**/node_modules/
+
+# Angular generated files
+**/dist/
+**/.angular/
+**/out-tsc/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
