@@ -54,8 +54,7 @@ interface Category {
 export class EditReportComponent
   implements OnInit {
 
-  reportType:
-    'lost' | 'found' = 'lost';
+  reportType: 'lost' | 'found' = 'lost';
 
   reportId = 0;
 
@@ -79,6 +78,8 @@ export class EditReportComponent
 
   errorMessage = '';
   successMessage = '';
+
+  private originalFormSnapshot: string | null = null;
 
   private readonly backendUrl =
     'http://localhost:8080';
@@ -141,10 +142,42 @@ export class EditReportComponent
     this.loadReport();
   }
 
+  private getComparableForm(): object {
+
+    return {
+
+      itemName:
+        this.form.itemName.trim(),
+
+      description:
+        this.form.description.trim(),
+
+      itemDate:
+        this.form.itemDate,
+
+      location:
+        this.form.location.trim(),
+
+      storageLocation:
+        this.form.storageLocation.trim(),
+
+      categoryId:
+        this.form.categoryId,
+
+      status:
+        this.form.status,
+
+      imageUrl:
+        this.form.imageUrl
+    };
+  }
+
   loadReport(): void {
 
     this.isLoading = true;
     this.errorMessage = '';
+
+    this.originalFormSnapshot = null;
 
     const itemEndpoint =
       this.reportType === 'lost'
@@ -183,17 +216,11 @@ export class EditReportComponent
               this.authService.getUserId()
             );
 
-          // Get reporter ID.
-          // Found-item response uses userId.
-          // Lost-item response may use user.userId.
-
           const reportUserId =
             Number(
               item.userId ??
               item.user?.userId
             );
-
-          // Verify ownership.
 
           if (
             !Number.isInteger(currentUserId) ||
@@ -267,6 +294,14 @@ export class EditReportComponent
               item.imageUrl || null
           };
 
+          // Store the original form values.
+          // These values are used to detect changes.
+
+          this.originalFormSnapshot =
+            JSON.stringify(
+              this.getComparableForm()
+            );
+
           this.cdr.detectChanges();
         },
 
@@ -292,6 +327,7 @@ export class EditReportComponent
   ): void {
 
     this.submittedAttempt = true;
+
     this.errorMessage = '';
     this.successMessage = '';
 
@@ -299,6 +335,25 @@ export class EditReportComponent
 
       editForm.control
         .markAllAsTouched();
+
+      return;
+    }
+
+    // Check whether any information has changed.
+
+    const currentFormSnapshot =
+      JSON.stringify(
+        this.getComparableForm()
+      );
+
+    if (
+      this.originalFormSnapshot !== null &&
+      currentFormSnapshot ===
+        this.originalFormSnapshot
+    ) {
+
+      this.errorMessage =
+        'No changes were made to this report.';
 
       return;
     }
@@ -369,9 +424,7 @@ export class EditReportComponent
               this.form.location.trim(),
 
             storageLocation:
-              this.form
-                .storageLocation
-                .trim()
+              this.form.storageLocation.trim()
           };
 
     const endpoint =
