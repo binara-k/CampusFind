@@ -2,7 +2,7 @@
 
 CampusFind is a web-based University Lost and Found Management System developed as an individual academic project for the Database Systems module at Rajarata University of Sri Lanka.
 
-The system provides a centralized platform for university students and staff to report lost and found belongings, submit claims, and manage the return process.
+The system provides a centralized platform for university students and staff to report lost and found belongings, submit claims, and manage the return process efficiently.
 
 ## Screenshots
 
@@ -10,16 +10,32 @@ The system provides a centralized platform for university students and staff to 
 
 ![CampusFind Home Page](screenshots/campusfind-home.png)
 
+### Lost Items
+
+![Lost Items Page](screenshots/lost-items.png)
+
+### Found Items
+
+![Found Items Page](screenshots/found-items.png)
+
+### System Statistics
+
+![System Statistics Page](screenshots/system-statistics.png)
+
+### Admin Dashboard
+
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
 ## Features
 
-- **User Authentication:** User registration, login, role-based access and secure password hashing using BCrypt.
+- **User Authentication:** User registration, login, role-based access, and secure password hashing using BCrypt.
 - **Lost Item Reporting:** Users can report belongings they have lost.
 - **Found Item Reporting:** Users can report items they have found on campus.
 - **Claim Management:** Users can submit claims with proof descriptions and contact information.
 - **Return Management:** Supports the confirmation process between finders and claimants.
 - **Notifications:** Keeps users informed about relevant system activities.
-- **Admin Dashboard:** Administrators can manage users, categories, lost items, found items and claims.
-- **System Analytics:** Displays statistics about lost, found and returned items.
+- **Admin Dashboard:** Administrators can manage users, categories, lost items, found items, and claims.
+- **System Analytics:** Displays statistics about lost, found, and returned items.
 - **Profile Management:** Users can manage their account information and profile images.
 
 ## Technologies Used
@@ -27,8 +43,9 @@ The system provides a centralized platform for university students and staff to 
 ### Frontend
 - Angular 22
 - TypeScript 6
+- HTML5
+- CSS3
 - Bootstrap Icons
-- HTML and CSS
 - RxJS
 
 ### Backend
@@ -41,6 +58,12 @@ The system provides a centralized platform for university students and staff to 
 
 ### Database
 - PostgreSQL 17
+
+### Development Tools
+- Visual Studio Code
+- pgAdmin 4
+- Postman
+- Git and GitHub
 
 ## Database Design
 
@@ -56,7 +79,7 @@ The system consists of seven main tables:
 6. `notification`
 7. `return_record`
 
-Primary keys and foreign keys establish relationships between the tables.
+Primary keys and foreign keys establish relationships between the tables and maintain referential integrity.
 
 The database schema and SQL backup are available in the `Database` directory.
 
@@ -66,10 +89,16 @@ The database schema and SQL backup are available in the `Database` directory.
 CampusFind/
 │
 ├── CampusFind_Backend/
-│   └── src/
+│   ├── src/
+│   ├── uploads/
+│   ├── pom.xml
+│   └── mvnw.cmd
 │
 ├── CampusFind_Frontend/
-│   └── src/
+│   ├── src/
+│   ├── angular.json
+│   ├── package.json
+│   └── tsconfig.json
 │
 ├── Database/
 │   └── CampusFind_Database.sql
@@ -78,7 +107,11 @@ CampusFind/
 │   └── README.md
 │
 ├── screenshots/
-│   └── campusfind-home.png
+│   ├── campusfind-home.png
+│   ├── lost-items.png
+│   ├── found-items.png
+│   ├── system-statistics.png
+│   └── admin-dashboard.png
 │
 ├── README.md
 ├── resources.txt
@@ -89,11 +122,14 @@ CampusFind/
 
 ### Prerequisites
 
+Make sure the following software is installed:
+
 - Java 25
 - Node.js and npm
 - PostgreSQL 17
-- Angular CLI (if required)
 - Git
+- Visual Studio Code (recommended)
+- pgAdmin 4 (recommended)
 
 ### 1. Clone the Repository
 
@@ -111,10 +147,12 @@ cd CampusFind
 
 ### 3. Run the Backend
 
-Open a terminal inside `CampusFind_Backend` and execute:
+Open a terminal inside the `CampusFind_Backend` directory.
 
-```bash
-mvnw.cmd spring-boot:run
+Run:
+
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
 The backend runs at:
@@ -123,10 +161,17 @@ The backend runs at:
 
 ### 4. Run the Frontend
 
-Open another terminal inside `CampusFind_Frontend` and execute:
+Open another terminal inside the `CampusFind_Frontend` directory.
+
+Install the dependencies:
 
 ```bash
 npm install
+```
+
+Start the Angular application:
+
+```bash
 npm start
 ```
 
@@ -144,13 +189,13 @@ The frontend runs at:
 
 ## Project Information
 
-**Project Name:** CampusFind  
-**Project Type:** Individual Academic Project  
-**Module:** Database Systems  
-**University:** Rajarata University of Sri Lanka  
-**Developer:** Binara Karunathilake  
-**Role:** ICT Undergraduate
+- **Project Name:** CampusFind
+- **Project Type:** Individual Academic Project
+- **Module:** Database Systems
+- **University:** Rajarata University of Sri Lanka
+- **Developer:** Binara Karunathilake
+- **Role:** ICT Undergraduate
 
 ---
 
-Developed as an academic project to apply practical knowledge of database management, full-stack web development and software engineering.
+Developed as an academic project to apply practical knowledge of database management, full-stack web development, and software engineering.
