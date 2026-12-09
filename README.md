@@ -4,6 +4,12 @@ CampusFind is a web-based University Lost and Found Management System developed 
 
 The system provides a centralized platform for university students and staff to report lost and found belongings, submit claims, and manage the return process.
 
+## Screenshots
+
+### Home Page
+
+![CampusFind Home Page](screenshots/campusfind-home.png)
+
 ## Features
 
 - **User Authentication:** User registration, login, role-based access and secure password hashing using BCrypt.
@@ -70,6 +76,9 @@ CampusFind/
 │
 ├── Documentation/
 │   └── README.md
+│
+├── screenshots/
+│   └── campusfind-home.png
 │
 ├── README.md
 ├── resources.txt
@@ -139,7 +148,8 @@ The frontend runs at:
 **Project Type:** Individual Academic Project  
 **Module:** Database Systems  
 **University:** Rajarata University of Sri Lanka  
-**Developer:** ICT Undergraduate
+**Developer:** Binara Karunathilake  
+**Role:** ICT Undergraduate
 
 ---
 
