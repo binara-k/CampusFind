@@ -6,25 +6,26 @@ The system provides a centralized platform for university students and staff to 
 
 ## Screenshots
 
-### Home Page
-
+### 1. Home Page
 ![CampusFind Home Page](screenshots/campusfind-home.png)
 
-### Lost Items
-
+### 2. Lost Items
 ![Lost Items Page](screenshots/lost-items.png)
 
-### Found Items
-
+### 3. Found Items
 ![Found Items Page](screenshots/found-items.png)
 
-### System Statistics
+### 4. Report Lost Item
+![Report Lost Item](screenshots/report-lost.png)
 
-![System Statistics Page](screenshots/system-statistics.png)
+### 5. Report Found Item
+![Report Found Item](screenshots/report-found.png)
 
-### Admin Dashboard
-
+### 6. Admin Dashboard
 ![Admin Dashboard](screenshots/admin-dashboard.png)
+
+### 7. System Analytics
+![System Analytics](screenshots/analytics.png)
 
 ## Features
 
@@ -110,8 +111,10 @@ CampusFind/
 │   ├── campusfind-home.png
 │   ├── lost-items.png
 │   ├── found-items.png
-│   ├── system-statistics.png
-│   └── admin-dashboard.png
+│   ├── report-lost.png
+│   ├── report-found.png
+│   ├── admin-dashboard.png
+│   └── analytics.png
 │
 ├── README.md
 ├── resources.txt
@@ -195,7 +198,5 @@ The frontend runs at:
 - **University:** Rajarata University of Sri Lanka
 - **Developer:** Binara Karunathilake
 - **Role:** ICT Undergraduate
-
----
 
 Developed as an academic project to apply practical knowledge of database management, full-stack web development, and software engineering.
