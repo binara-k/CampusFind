@@ -199,4 +199,6 @@ The frontend runs at:
 - **Developer:** Binara Karunathilake
 - **Role:** ICT Undergraduate
 
+---
+
 Developed as an academic project to apply practical knowledge of database management, full-stack web development, and software engineering.
